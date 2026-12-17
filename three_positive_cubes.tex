@@ -1,0 +1,376 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,mathtools}
+\usepackage[margin=25mm]{geometry}
+\usepackage{xcolor}
+\definecolor{linkblue}{HTML}{254C73}
+\usepackage[colorlinks=true,linkcolor=linkblue,urlcolor=linkblue,unicode]{hyperref}
+\urlstyle{same}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Noto Serif CJK SC}[AutoFakeBold=2,AutoFakeSlant=.18]
+\setmonofont{DejaVu Sans Mono}[Scale=.82]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.6pt
+\raggedbottom
+\setlength{\parindent}{1.8em}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\refname}{参考文献}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\disc}{Disc}
+\begin{document}
+\title{三个正整数立方和的极大表示数、尾分布与高阶矩}
+\author{ChatGPT 6.3 \and Archetto}
+\date{2026 年 12 月 17 日\quad 研究札记}
+\maketitle
+\begin{abstract}
+记 $r_3(n)$ 为 $n$ 表成三个正整数立方之和的有序表示数。采用 Davidson--Wooley 的固定例外集估计（弱 Bombieri--Lang 的推论），将可能产生幂级重数的表示归结为有限条固定有理曲线。精确计数 Mahler 参数族后，得到 $\max_{n\le N}r_3(n)\sim 6\cdot3^{-1/6}N^{1/12}$。当 $N^\delta\le H=o(N^{1/12})$ 时，重数至少为 $H$ 的整数贡献的二阶矩渐近于 $432N^{1/3}/(5\zeta(4)H)$。另给出极值尺度的截断矩及 $p>11$ 时的全 $p$ 阶矩渐近式。证明还表明，剔除固定代数例外方向不会影响全二阶矩的线性尺度，但线性上界本身尚未建立。
+\end{abstract}
+\noindent\textbf{结果归属。} 固定例外集估计、Mahler 恒等式和低次多项式分类分别来自文献 \cite{dw,mahler,mordell,pv,cv}；Mahler 族本身的计数不依赖猜想。本文整理由上述输入推导的全局极值、尾部和高矩，不主张对经典分类的优先权。关于全二阶矩及在另一组猜想下的线性界，见 \cite{maynard,wang}。本稿未经过同行评审或完整形式化。
+
+\section{主定理与输入}\label{ux4e3bux5b9aux7406ux4e0eux8f93ux5165}
+
+令 \[
+ F(x,y,z)=x^3+y^3+z^3,\qquad
+ r(n)=\#\{(x,y,z)\in\mathbb Z_{>0}^3:F(x,y,z)=n\}.
+\] 下文以 $r(n)$ 简记 $r_3(n)$；不同排列分别计数。我们关心的不是一般的带符号整数解。不允许零或负项的条件对结论至关重要。
+
+\textbf{唯一的特殊外部输入（E）。} 对每个 \(\varepsilon>0\)，存在固定非零多项式 \(Q_\varepsilon\in\mathbb Q[x,y,z]\)，使 \[
+ \#\{\mathbf x\in\mathbb Z_{>0}^3:F(\mathbf x)=n,\ Q_\varepsilon(\mathbf x)\ne0\}
+ \ll_\varepsilon n^\varepsilon
+ \quad(n\ge1).
+ \tag{E}
+\] 这里是\textbf{同一个}多项式处理全部 \(n\)。这是 \href{https://hexagonmath.org/pdf/2612.01182v1\#page=8}{Davidson--Wooley，Lemma 4.1 及 Remark 4.2} 在 \(k=3\) 的特例，其假设为 \(\mathbb Q\) 上的弱 Bombieri--Lang。配套研究札记在截断 Vojta 不等式下推出更一般的固定例外集命题，取 \(P(x)=x^3\) 即是另一条证明入口；本文只需上述条件 (E)。单有平均估计 \(\sum_{n\le N}r(n)^2\ll_\varepsilon N^{1+\varepsilon}\) 不足以替代 (E)。
+
+\textbf{结论。} 假设 (E)。记 \(\zeta\) 为黎曼 zeta 函数。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  最大值有精确主项： \[
+  \boxed{\max_{n\le N}r(n)=6\cdot 3^{-1/6}N^{1/12}+O(N^{1/18}).}
+  \tag{1}
+  \] 主项由 \(n=729h^{12}\) 上的 Mahler 族给出。式 (1) 的余项用附录中的已知五次排除；仅用四次分类即可得到较弱的 \(O(N^{1/15})\)。若 \(n\) 不是完全立方，则 \(r(n)\ll n^{1/18}\)。对每个 \(\varepsilon>0\)，除有限多个立方类 \(m\cdot(\mathbb Z_{>0})^3\) 外，\(r(n)\ll_\varepsilon n^\varepsilon\)；允许的类可依赖 \(\varepsilon\)。
+\item
+  对任意固定 \(0<\delta<1/12\)，当 \(N^\delta\le H=o(N^{1/12})\) 时，成立 \[
+  \boxed{\#\{n\le N:r(n)\ge H\}
+   \sim\frac{144}{5\zeta(4)}\frac{N^{1/3}}{H^3},}
+  \tag{2}
+  \] \[
+  \boxed{\sum_{\substack{n\le N\\r(n)\ge H}}r(n)^2
+   \sim\frac{432}{5\zeta(4)}\frac{N^{1/3}}H.}
+  \tag{3}
+  \] 因而大表示数的个数及其二阶矩份额都可量化。这不包括 \(H\) 仅按对数增长的区间。
+\item
+  对固定实数 \(p>0\)，有 \[
+  \sum_{n\le N}r(n)^p=N^{\max(1,(p+1)/12)+o(1)}.
+  \tag{4}
+  \] 若 \(p>11\)，置 \(s=(p+1)/4\)，则存在 \(\sigma_p>0\) 使 \[
+  \sum_{n\le N}r(n)^p=C_pN^{(p+1)/12}
+    +O_p(N^{(p+1)/12-\sigma_p}),\qquad
+  C_p=\frac{(2\sqrt[3]3)^p}{p+1}
+  \frac{\zeta(s)}{\zeta(4s)}
+  \frac{3^{2s}+3^p}{3^{2s}+1}.
+  \tag{5}
+  \] \(p=11\) 时只断言幂指数。这里的 \(p\) 是\textbf{表示函数}的矩阶，并非 Weyl 和的矩阶。
+\end{enumerate}
+
+证明的要点是把 (E) 中未描述的例外集合变成固定的射影曲线，再区分曲线与费马三次的接触点。只有一种接触方式允许幂次级的表示数；在这种情况下，约分后的参数分母必须满足一个很强的整除条件。最后，恰好四次的曲线决定上述主项。
+
+\section{固定例外多项式的射影化}\label{ux56faux5b9aux4f8bux5916ux591aux9879ux5f0fux7684ux5c04ux5f71ux5316}
+
+固定 \(\varepsilon>0\)，将 (E) 的 \(Q\) 写成齐次分量 \(Q=\sum_{j=0}^D Q_j\)，任选一个非零分量 \(Q_\nu\)。对任何满足 \(Q_\nu(\mathbf x)\ne0\) 的正整数三元组，多项式 \(Q(t\mathbf x)\) 非零、次数至多为 \(D\)，故在 \(t=1,\ldots,D+1\) 中必有一个使 \(Q(t\mathbf x)\ne0\)。每个固定 \(t\) 的伸缩是单射，并将共同和 \(n\) 变为 \(t^3n\)。于是 \[
+ \#\{\mathbf x>0:F(\mathbf x)=n,\ Q_\nu(\mathbf x)\ne0\}
+ \le \sum_{t=1}^{D+1}O_\varepsilon((t^3n)^\varepsilon)
+ \ll_\varepsilon n^\varepsilon .
+ \tag{6}
+\] 所有伸缩倍数与 \(n\) 无关。剩余方向 \([x:y:z]\) 位于 \(\mathbb P^2\) 内的固定代数集 \(Q_\nu=0\)。若所取分量为常数，集合为空；否则它是有限条曲线之并。
+
+对固定的 \(n>0\)，每个有理方向至多给出一个正整数解，因为正实缩放因子由三次和唯一确定。非 \(\mathbb Q\) 定义的几何不可约分支上的有理方向必在它与某个不同的共轭分支交集中，由 Bézout 只有 \(O_\varepsilon(1)\) 个。去掉所有分支交点、奇点及完全落在 \(F=0\) 上的分支，总代价也是 \(O_\varepsilon(1)\)（最后一类没有贡献）。
+
+以下对剩余的每条 \(\mathbb Q\) 上几何整曲线 \(C\) 作正规化 \(\widetilde C\to C\)。所计方向均有唯一有理提升。\([x:y:z]\) 的乘法高度至多 \(n^{1/3}\)。若 \(g(\widetilde C)\ge2\)，Faltings 定理给出有限多个有理点；若 \(g=1\) 且有有理点，选原点后由 Mordell--Weil 定理，典范高度 \(\ll_C\log(2n)\) 的点只有 \(O_C((\log(2n))^{r_C/2})\) 个，其中 \(r_C\) 为秩。这里的高度比较来自拉回超平面丛为正次数：取其足够大倍数减去一个固定对称丰沛丛仍为正次数，故前者的高度控制后者；对称丰沛高度与典范高度只差有界项。也可在全部正亏格情形下直接使用到 Jacobian 的 Abel--Jacobi 嵌入与同一格点估计。因此这些分支持续贡献 \(O_\varepsilon(n^\varepsilon)\)。
+
+亏格零且有有理点时，正规化同构于 \(\mathbb P^1_\mathbb Q\)。用无公共几何零点的同次整系数二元型 \(A,B,C_0\) 表示正规化映射： \[
+ [u:v]\longmapsto[A(u,v):B(u,v):C_0(u,v)],\quad
+ G(u,v)=A(u,v)^3+B(u,v)^3+C_0(u,v)^3.
+\] 三型次数为 \(d\ge1\)，\(G\ne0\)，次数为 \(3d\)。取 \((u,v)\) 为互素整数对。存在只依赖这条曲线和参数式的固定正整数 \(R\)，使 \[
+ g=\gcd(A(u,v),B(u,v),C_0(u,v))\mid R,\qquad
+ |G(u,v)|\mid R^3 n,\qquad
+ \max(|u|,|v|)\ll_C n^{1/(3d)}.
+ \tag{7}
+\] 第一条：在两张仿射图对三个互素多项式分别应用一元 Bézout 等式，再齐次化、清分母，得到它们生成的理想含 \(R u^L,R v^L\)，适当取共同的 \(R,L\)。第二条：实际整数解是原始整向量 \((A,B,C_0)/g\) 的某个非零整数倍。第三条：由实数单位方框边界的紧致性及无公共零点，三个型的最大绝对值至少为常数乘 \(\max(|u|,|v|)^d\)，而至多为 \(g n^{1/3}\)。
+
+\section{有理曲线与参数分母}\label{ux6709ux7406ux66f2ux7ebfux4e0eux53c2ux6570ux5206ux6bcd}
+
+\textbf{情形一：\(G\) 在 \(\mathbb P^1(\overline{\mathbb Q})\) 有至少两个不同的零点。} 在一个固定分裂域 \(K\) 中把 \(G\) 分成一次因子。取两个不成比例的一次因子 \(L_1,L_2\)，清除固定分母后，可使 \(L_i\) 和 \(cG/L_i\) 都具有代数整数系数，\(c\) 为固定非零整数。于是每个非零 \(L_i(u,v)\) 在 \(\mathcal O_K\) 中整除 \(c R^3 n\)。
+
+固定域内，\((cR^3 n)\) 的理想因子数为 \(O_{\eta,K,C}(n^\eta)\)，对每个 \(\eta>0\) 成立。这是因为每个有理素数上方的素理想个数及分歧指数均有固定上界，故数量受一个固定幂的除数函数控制。对于同一个主理想，所有可能生成元之比为单位。由 (7)，每个共轭下的绝对值至多 \(O_C(n^{1/(3d)})\)，非零代数整数的范数至少为 1 又给出各共轭绝对值的负幂下界。因而生成元的对数向量落在边长 \(O_C(\log(2n))\) 的盒子中，Dirichlet 单位定理给出至多 \(O_C((\log(2n))^{O_C(1)})\) 种选择，包括有限个单位根的自由度。两个线性无关的值 \(L_1(u,v),L_2(u,v)\) 确定 \((u,v)\)。各处取足够小的 \(\eta\)，本情形合计 \(O_\varepsilon(n^\varepsilon)\)。
+
+\textbf{情形二：\(G\) 只有一个几何零点。} 它必为有理点。作固定的有理射影坐标变换，将其置于 \([1:0]\)，再清分母、必要时将三个型同时变号，故 \[
+ G(u,v)=M v^{3d},\qquad M\in\mathbb Z_{>0}.
+\] (7) 仍成立，只需要更换固定的 \(R\)。写 \[
+ M=m a^3,\quad n=m_n w^3,\qquad
+ m,m_n\text{ 为正的无立方因子整数}.
+\] 令 \(v>0\)；\(v=0\) 不贡献。实际解与三个型的取值相差同一个正有理倍数，故 \(m_n=m\)，倍数为 \(w/(a v^d)\)。于是 \[
+ a v^d\mid g w,\qquad v^d\mid R w.
+\] 记 \(h_d(w)=\max\{h\in\mathbb Z_{>0}:h^d\mid w\}\)。逐素数比较指数即得 \(v\mid R h_d(w)\)。
+
+令 \(t=u/v\)，将三个型脱齐次得 \(X(t),Y(t),Z(t)\)，至少一个次数为 \(d\) 且 \[
+ X(t)^3+Y(t)^3+Z(t)^3=M.
+ \tag{8}
+\] 这三个值全为正时各不超过 \(\sqrt[3]M\)，故 \(t\) 落在一个固定有界区间。又 \(v\mid R h_d(w)\)，故所有 \(t\) 都在格 \((R h_d(w))^{-1}\mathbb Z\) 中。\textbf{本曲线对 \(r(n)\) 的贡献至多是} \[
+ O_C\big(\mathbf 1_{m_n=m}\,h_d(w)\big).
+ \tag{9}
+\] 这一步没有除数损失。以下分析 (8) 有正值的低次情形，不使用全部高次参数曲线的分类。
+
+\section{低次参数曲线}\label{ux4f4eux6b21ux53c2ux6570ux66f2ux7ebf}
+
+Mahler 早已给出四次恒等式。关于低次参数族的经典工作参见 \href{https://doi.org/10.1112/jlms/s1-17.3.139}{Mordell (1942)}、\href{https://www.ams.org/journals/mcom/2007-76-259/S0025-5718-07-01947-3/S0025-5718-07-01947-3.pdf\#page=2}{Beck 等 (2007)，第 2 节}。这里重做所需的低次计算，以固定计数中使用的归一化和正性范围。
+
+在 (8) 中取 \(t^{3d}\) 的系数。由费马大定理指数 3 的情形，有理数中三个立方之和为零时必有一个数为零。故排列后 \(X,Y\) 同为 \(d\) 次且首项系数相反，\(k=\deg Z<d\)。若 \(S=X+Y\) 恒为零则不可能三项全正；否则 \(l=\deg S<d\)。因为 \(X^2-XY+Y^2\) 的首项系数为 \(X\) 首项系数平方的三倍，比较次数给出 \[
+ 2d+l=3k,\qquad l\le d-3.
+ \tag{10}
+\] 故 \(d\ge3\)。若 \(d=3\)，则 \(k=2,l=0\)，且 \(S=c\) 是正数。此时 \[
+ Z^3+3c(X-c/2)^2=M-c^3/4.
+\] 右端为零时不可能 \(Z>0\)。右端非零时得到从 \(\mathbb P^1\) 到光滑射影椭圆曲线的非常值态射（有理映射由适当性延拓），与 Riemann--Hurwitz 矛盾。故 \(d\ge4\)。
+
+\(d=4\) 时 \((k,l)=(3,1)\)，\(d=5\) 时 \((k,l)=(4,2)\)。取 \(S\) 的一根 \(\xi\)，则 \(Z(\xi)^3=M\)。若 \(M\) 不是有理立方，\(T^3-M\) 是不可约三次式，不可能在次数至多二的域中有根。因此这两类都只出现在 \(m_n=1\) 时。特别地，非立方数上的剩余单根情形必有 \(d\ge6\)。
+
+\textbf{四次情形的精确参数。} 把 \(X,Y,Z\) 同除以 \(\sqrt[3]M\)，以新的一次式 \(s=X+Y\) 作参数，故归一化后 \(X^3+Y^3+Z^3=1,\ Z(0)=1\)。写 \(D=X-Y\)，则 \[
+ 3sD^2=4-s^3-4Z^3.
+\] 记 \(Z\) 的三次项系数为 \(q\)，\(D\) 的四次项系数为 \(D_4\)，故 \(3 D_4^2=-4q^3\) 且 \(q<0\)。用新变量 \(u=1/s\)，定义 \[
+ B(u)=u^3 Z(1/u)/q=1+a u+b u^2+c u^3,\quad
+ W(u)=u^4D(1/u)/D_4,\quad c=1/q<0 .
+\] 则 \(W(0)=1\)，且 \[
+ B^3-W^2=c^3(u^9-u^6/4).
+ \tag{11}
+\] 因为 \(\deg W\le4\)，\(W\) 是 \(B^{3/2}\) 展开至四次的截断，即 \[
+ \begin{split}
+ W={}&1+\tfrac32 au+(\tfrac38a^2+\tfrac32 b)u^2
+ +(-\tfrac1{16}a^3+\tfrac34ab+\tfrac32 c)u^3\\
+ &+(\tfrac3{128}a^4-\tfrac3{16}a^2b+\tfrac34ac+\tfrac38b^2)u^4.
+ \end{split}
+\] 记 \(f_i=[u^i](B^3-W^2)\)。由 (11) \[
+ 0=f_5=-\tfrac3{128}(a^2-4b)(a^3-4ab+16c).
+\] * 若 \(b=a^2/4\)，代入得 \(0=f_7=3ac^2/4\)，所以 \(a=b=0\)。再由 \(0=f_6+c^3/4=c^2(c+3)/4\) 得 \(c=-3\)。 * 若 \(c=(4ab-a^3)/16\)，则 \(0=f_7=3a(a^2-4b)^2(3a^2-4b)/2048\)。由 \(c\ne0\) 得 \(b=3a^2/4,\ c=a^3/8\)。再由 \(0=f_6+c^3/4=a^6(a^3-8)/2048\)，得 \(c=1\)，与 \(c<0\) 矛盾。
+
+因此 \(Z=1-s^3/3\)，再由 \(3sD^2=4-s^3-4Z^3\) 求得 \(D=\pm(2s^4/9-s)\)。故至多相差一个排列，参数必为 \[
+ (X,Y,Z)=\left(\frac{s^4}{9},\ s-\frac{s^4}{9},\ 1-\frac{s^3}{3}\right),
+ \qquad 0<s<\sqrt[3]3.
+ \tag{12}
+\] 代入验证和为 1，正性范围正是该开区间。令 \(s=3t\) 即 \href{https://doi.org/10.1112/jlms/s1-11.2.136}{Mahler 的四次恒等式}。以上推导并没有假定除了 (12) 就不存在更高次的多项式族。
+
+\section{Mahler 族的精确计数和极值}\label{mahler-ux65cfux7684ux7cbeux786eux8ba1ux6570ux548cux6781ux503c}
+
+沿用唯一分解 \[
+ n=m_n w^3,\qquad w=h^4 j,\qquad h=h_4(w),
+\] 其中 \(m_n\) 无立方因子，\(j\) 无四次幂因子。设 \[
+ \lambda=\sqrt[3]3,\quad
+ \kappa_j=\begin{cases}1&9\mid j,\\3&9\nmid j,\end{cases}
+ \quad \alpha_j=6\lambda/\kappa_j,\qquad
+ L(n)=\mathbf 1_{m_n=1}\,\alpha_j h .
+\]
+
+若 \(m_n=1\)，考虑 (12) 乘以 \(w\) 及其排列。三项同时为整数当且仅当 \[
+ ws,\quad ws^4/9,\quad ws^3/3\quad\text{均为整数}.
+\] 对于素数 \(p\ne3\)，条件等价于 \(v_p(s)\ge-\lfloor v_p(w)/4\rfloor\)。在 \(p=3\)，置 \(e=v_3(w)\)，三个实下界中最大的是 \((2-e)/4\)，因此条件为 \(v_3(s)\ge\lceil(2-e)/4\rceil\)。综合即 \(s\in(\kappa_j/h)\mathbb Z\)。区间上端无理，一种固定排列给出恰好 \(\lfloor\lambda h/\kappa_j\rfloor\) 个解。
+
+同一排列下由前两指定坐标之和恢复 \(s\)，因而参数无重。六条归一化仿射曲线两两不同：它们的射影闭包在无穷远处只有一个点，按哪一坐标次数为 3 分为三类；在同类中交换另外两个坐标保持参数 \(s\) 不变，但两多项式不恒相同。故不同曲线的交点总共只有 \(O(1)\) 个。记所有这些排列的并（按三元组去重）贡献为 \(r_{\rm Mah}(n)\)，非立方时定义为零。无条件有 \[
+ r_{\rm Mah}(n)=\mathbf 1_{m_n=1}\,6\lfloor\lambda h/\kappa_j\rfloor+O(1)=L(n)+O(1).
+ \tag{13}
+\]
+
+现在使用 (E)。由 前三节的曲线分析，对每个 \(\varepsilon>0\) 存在含 1 的有限个无立方因子正整数组成的集合 \(\mathcal S_\varepsilon\)，使得 \[
+ \boxed{\quad
+ 0\le r(n)-r_{\rm Mah}(n)
+ \ll_\varepsilon n^\varepsilon+
+ \mathbf 1_{m_n=1}h_5(w)+
+ \mathbf 1_{m_n\in\mathcal S_\varepsilon\setminus\{1\}}h_6(w).
+ \quad}
+ \tag{14}
+\] 理由是每条能产生幂级贡献的曲线都属于一个固定的立方类；所有 \(d=4\) 的方向若有贡献，必已计入 (13)。不需要证明选出的例外多项式一定包含全部 Mahler 曲线。其余各曲线用 (9) 及 \(h_{d+1}(w)\le h_d(w)\)。取 \(\varepsilon<1/18\)，立刻得到非完全立方的 \(r(n)\ll n^{1/18}\) 及一般的 \[
+ r(n)=L(n)+O(n^{1/15}).
+ \tag{15}
+\] 更精细的算术上界为 \(r(n)\ll_\varepsilon n^\varepsilon+h_{12}(n)\)，因为对无立方因子的 \(m_n\) 有 \(h_{12}(m_n w^3)=h_4(w)\)。
+
+对 \(n=j^3h^{12}\)，\(L(n)/n^{1/12}=\alpha_j j^{-1/4}\)。在 \(9\nmid j\) 一类中最大值为 \(2\lambda\)，在 \(9\mid j\) 一类中最大值为 \(6\lambda/\sqrt3=6\cdot3^{-1/6}\)，在 \(j=9\) 取到。取 \(h=\lfloor N^{1/12}/\sqrt3\rfloor\) 并用 (13) 得匹配下界。配合 (15) 即证 (1)。更精确地，在 \(n=729h^{12}\) 上 \(r(n)=6\lambda h+O(h^{4/5})\)；在 \(n=h^{12}\) 上 \(r(n)=2\lambda h+O(h^{4/5})\)。
+
+\section{尾分布与尾二阶矩}\label{ux5c3eux5206ux5e03ux4e0eux5c3eux4e8cux9636ux77e9}
+
+置 \(T=N^{1/3}\)、\(B=T^{1/4}=N^{1/12}\)。先计主项 \(L(n)\) 的超阈个数 \(U_L(H)\)。无四次幂因子的 \(j\le Y\) 中，\(9\mid j\) 与 \(9\nmid j\) 两类分别有 \[
+ \delta_1 Y+O(Y^{1/4}),\qquad \delta_0 Y+O(Y^{1/4}),\qquad
+ \delta_1=\frac1{10\zeta(4)},\quad \delta_0=\frac9{10\zeta(4)}.
+ \tag{16}
+\] 确实，按 \(v_3(j)=0,1,2,3\) 分类后，对去掉 3 因子的部分用 \(\sum_{a^4\mid j}\mu(a)\) 展开无四次幂因子条件。求和 \(a\le Y^{1/4}\) 的取整误差与主项延伸到无穷的尾部均为 \(O(Y^{1/4})\)。局部比例为 \((3^{-2}-3^{-4})/(1-3^{-4})=1/10\)。
+
+令两类的系数分别为 \(a_1=6\lambda,\ a_0=2\lambda\)。由于 \(w=h^4j\) 的分解唯一，(16) 给出 \[
+ U_L(H)=\sum_{i=0}^1\ \sum_{H/a_i\le h\le B}
+ \left(\frac{\delta_i T}{h^4}+O(B/h)\right).
+\] 利用 \(\sum_{h\ge y}h^{-4}=1/(3y^3)+O(y^{-4})\)，当 \(H\to\infty,\ H=o(B)\) 时有 \[
+ U_L(H)=C\,\frac{T}{H^3}
+   +O\!\left(\frac{T}{H^4}+B(1+\log(B/H))\right),\qquad
+ C=\frac{\delta_0 a_0^3+\delta_1 a_1^3}{3}
+   =\frac{144}{5\zeta(4)}.
+ \tag{17}
+\] 此处只用 \(H=o(B)\) 的上限区间；当 \(H\) 与 \(B\) 同阶时，不能直接沿用 (17) 的渐近主项。对所有 \(H\ge1\) 另有粗界 \(U_L(H)\ll T/H^3\)，直接去掉 \(j\) 的限制并对 \(h\ge H/(6\lambda)\) 求和即得。
+
+固定 \(0<\delta<1/12\)，取 (14) 中 \(\varepsilon<\delta/2\)。把 \[
+ E(n)=|r(n)-L(n)|
+ \ll_{\varepsilon} n^\varepsilon+
+ \mathbf1_{m_n\in\mathcal S_\varepsilon}h_5(w)
+\] 作为误差。对 \(H\ge N^\delta\) 且 \(N\) 充分大，第一项小于 \(H^{4/5}/2\)（常数一并计入）。于是 \[
+ \#\{n\le N:E(n)>H^{4/5}\}
+ \ll_\delta \sum_{m\in\mathcal S_\varepsilon}
+    \sum_{v\gg_\delta H^{4/5}}\frac{(N/m)^{1/3}}{v^5}
+ \ll_\delta T H^{-16/5}.
+ \tag{18}
+\] 第二个求和利用了 \(h_5(w)\ge y\) 蕴含某个 \(v\ge y\) 满足 \(v^5\mid w\)。因此真实超阈个数 \(U(H)\) 介于 \(U_L(H+H^{4/5})-O_\delta(T H^{-16/5})\) 与 \(U_L(H-H^{4/5})+O_\delta(T H^{-16/5})\) 之间。结合 (17) 得 (2)。同时，粗界及 (18) 给出 \[
+ U(u)\ll_\delta T/u^3\qquad(u\ge N^\delta),
+ \tag{19}
+\] 对超过主项范围的阈值也成立。
+
+最后按层积分： \[
+ \sum_{\substack{n\le N\\r(n)\ge H}}r(n)^2
+ =H^2 U(H)+2\int_H^\infty u\,U(u)\,du.
+\] 令 \(u=Hv\)，对每个固定 \(v\ge1\)，\(U(Hv)/(T/H^3)\to C/v^3\)。由 (19)，积分换元后的归一化被积函数受常数倍 \(v^{-2}\) 控制，支配收敛给出总常数 \(C+2C=3C\)，即 (3)。同理，对 \(0<p<3\)，该尾部的 \(p\) 阶矩渐近于 \(\frac{3C}{3-p}\,T H^{p-3}\)。
+
+\section{高阶矩的转折点}\label{ux9ad8ux9636ux77e9ux7684ux8f6cux6298ux70b9}
+
+固定 \(p>0\)。由 (13)--(14)，对任意 \(\varepsilon>0\)， \[
+ r(n)\ll_\varepsilon n^\varepsilon
+       +\mathbf1_{m_n\in\mathcal S_\varepsilon}h_4(w).
+\] 因 \(\sum_{w\le T} h_4(w)^p\le T\sum_{h\le B}h^{p-4}\)，这一项至多为 \[
+ O_p\big(T(1+\log(2T))+N^{(p+1)/12}\big).
+\] 与第一项的 \(O_{p,\varepsilon}(N^{1+p\varepsilon})\) 合并，得 (4) 的上界。下界有两部分。首先 \(\sum_{n\le N}r(n)\asymp N\)，取每个坐标 \(\le(N/3)^{1/3}\) 即有下界。结合已证的 \(p=2\) 上界与 Cauchy，不同可表示整数的个数至少为 \(N^{1-o(1)}\)，这对任意固定 \(p>0\) 都给出对应下界。其次在 \(n=h^{12}\) 上 (13) 给 \(r(n)\gg h\)（\(h\) 充分大），求和给出 \(\gg_p N^{(p+1)/12}\)。指数在 \(p=11\) 处相交。
+
+对 \(p>11\)，令 \(\beta=(p+1)/12>1\)，选 \(\varepsilon=(\beta-1)/(2p)\)。由 (14)， \[
+ \sum_{n\le N}E(n)^p\ll_p
+ N^{1+p\varepsilon}+T\sum_{v\le T^{1/5}}v^{p-5}
+ \ll_p N^{(1+\beta)/2}+N^{(p+1)/15}
+ \ll_p N^{\beta-\gamma_p},
+\] 其中 \(\gamma_p=\min\{(\beta-1)/2,\beta/5\}>0\)。另一方面 \[
+ \begin{split}
+ \sum_{n\le N}L(n)^p
+ &=\sum_{\substack{j\le T\\ j\text{ 无四次幂因子}}}
+       \alpha_j^p \sum_{h\le(T/j)^{1/4}}h^p\\
+ &=\frac{T^{(p+1)/4}}{p+1}
+  \sum_{\substack{j\ge1\\ j\text{ 无四次幂因子}}}
+     \frac{\alpha_j^p}{j^{(p+1)/4}}
+  +O_p(T^{p/4}+T).
+ \end{split}
+\] 第二行的取整误差来自 \(\sum j^{-p/4}<\infty\)，延伸主项的尾为 \(O_p(T)\)。对 \(s=(p+1)/4\)，无四次幂因子的 Dirichlet 级数为 \(\zeta(s)/\zeta(4s)\)，其中 \(9\mid j\) 所占比重为 \[
+ \frac{3^{-2s}+3^{-3s}}{1+3^{-s}+3^{-2s}+3^{-3s}}=\frac1{3^{2s}+1}.
+\] 故主项常数正是 (5) 中的 \(C_p\)。最后用 \(\ell^p\) 反三角不等式 \(\left|\|r\|_p-\|L\|_p\right|\le\|E\|_p\) 以及幂函数的中值定理，即得 (5)，可取 \(\sigma_p=\min\{1/12,\gamma_p/p\}\)。
+
+\section{全二阶矩的界限与固定立方类}\label{ux5168ux4e8cux9636ux77e9ux7684ux754cux9650ux4e0eux56faux5b9aux7acbux65b9ux7c7b}
+
+\textbf{对二阶矩的意义。} (3) 表明，固定幂尺度的极端集中对二阶矩有精确且远低于 \(N\) 的贡献。例如 \(H=N^{1/24}\) 时，超阈值个数为 \((144/(5\zeta(4))+o(1))N^{5/24}\)，它们贡献的二阶矩为 \((432/(5\zeta(4))+o(1))N^{7/24}\)。大值之中，四次 Mahler 族决定了主项，但不要求每一个大值都来自此族。
+
+还可将 射影化论证 的全部例外方向单独拿掉。若 \(r_{\rm exc}\) 表示落在 \(Q_\nu=0\) 上的表示数，则 \[
+ \sum_{n\le N} r(n) r_{\rm exc}(n)\ll_\eta N^{2/3+\eta}
+\] 对以 \(\varepsilon=\eta\) 选出的例外集成立。确实，\(\sum r_{\rm exc}(n)\ll_\varepsilon N^{2/3}\) 由一个非零固定三元多项式在边长 \(N^{1/3}\) 的格点盒上的零点数得到。对 \(r\) 中的 \(O_\varepsilon(n^\varepsilon)\) 部分，直接相乘求和。对其余部分，以 \(r_{\rm exc}\le r\) 再用 (14)，只需估计有限个 \(m\) 上的 \(\sum_{w\le T}h_4(w)^2=O(T)\) 及 \(N^\varepsilon\sum_{w\le T}h_4(w)=O(N^\varepsilon T)\)。故只数两侧都避开该例外集的碰撞，较完整二阶矩至多少 \(O_\eta(N^{2/3+\eta})\) 项。这里例外集可随 \(\eta\) 重选；若固定 \(\varepsilon\)，隐含常数可依赖它。
+
+\textbf{尚未消去的损失。} 对剩余的低重数部分，仅凭 (E) 仍是 \(\sum r(n)^2\ll_\varepsilon N^{1+\varepsilon}\)。不能将 \(\varepsilon\) 直接换成 \(\log\log N/\log N\)，因为例外集、域、单位格和常数均可随之变化。配套研究札记中的纤维积与同余论证只处理固定的幂阈值，并不自动提供对数尺度所需的一致性。本文没有证明 \(M_2(N)\ll N(\log N)^C\)、\(M_2(N)\ll N\)、正密度或全二阶矩渐近式。
+
+\textbf{一个独立的判别准则。} 固定一个无立方因子的正整数 \(m\)。假设 (E)。那么下列两条等价：
+
+\begin{itemize}
+\tightlist
+\item
+  在 \(n=mw^3\) 上对每个 \(\varepsilon>0\) 均有 \(r(n)\ll_{m,\varepsilon}n^\varepsilon\)。
+\item
+  不存在非常数向量 \((A_1,A_2,A_3)\in\mathbb Q[t]^3\) 使 \(\sum A_i(t)^3=m\) 且三项可在某个实点同时为正。
+\end{itemize}
+
+若不存在这样的曲线，则 参数分母小节 的单根分支不存在（把 (8) 的三个坐标同除以 \(a\) 即得所需向量），其余贡献已受控。反之，设多项式的最大次数为 \(d\)，取固定闭区间使三项均正，再取整数 \(D\) 清除系数分母。对所有落在该区间的 \(t=u/v\)，\(u\in\mathbb Z,\ v\in\mathbb Z_{>0}\)，以 \(w=Dv^d\) 同乘三个多项式，得到和为 \(m w^3\) 的正整数表示。每个固定分母有 \(\gg v\) 个参数值，每个三元组至多有 \(d\) 个原像，故沿一列 \(r(n)\gg n^{1/(3d)}\)。事实上若正性多项式族存在，令 \(d_m\) 为这样的最小最大次数，以上论证及 (9) 给出 \[
+ \max_{\substack{n\le N\\ n=m w^3}} r(n)\asymp_m N^{1/(3d_m)} .
+\] 选择整数 \(v\) 接近 \((N/(mD^3))^{1/(3d_m)}\) 即有对全部充分大 \(N\) 的下界。这个准则没有断言所有 \(m\ne1\) 上都没有正性参数曲线。
+
+\textbf{文献定位。} \href{https://hexagonmath.org/pdf/2612.01182v1\#page=9}{Davidson--Wooley 的预印本} 是 (E) 的直接来源；\href{https://londmathsoc.onlinelibrary.wiley.com/doi/full/10.1112/jlms.70554}{Maynard 的综述} 讨论了 Mahler 反例、二阶矩与正密度；\href{https://arxiv.org/abs/2108.03398}{Wang 的工作} 在另一组分析数论假设下研究去掉 \(\varepsilon\) 以及更精确的渐近式。本文拟议的增量是从固定例外集出发，得到\textbf{极大阶常数、幂尺度分布、尾二阶矩与高阶矩}，而非重复已有的近最优二阶矩界。尚需独立同行核查、查重和预印本版本查验，不作首创承诺。
+
+\section{极值尺度上的尾分布}\label{ux6781ux503cux5c3aux5ea6ux4e0aux7684ux5c3eux5206ux5e03}
+
+前文处理的是阈值低于极值尺度的情形。固定 \(\tau>0\) 和 \(p\ge 0\)，令阈值恰为 \(H=\tau N^{1/12}\)。假设 (E)。这里记 \(a_j=\alpha_j\)，则 \[
+\sum_{\substack{n\le N\\r(n)\ge\tau N^{1/12}}}r(n)^p
+=N^{(p+1)/12}\!
+ \sum_{j\ \mathrm{4free}}
+ \frac{a_j^p}{p+1}
+ \left(j^{-(p+1)/4}-(\tau/a_j)^{p+1}\right)_+
+ +O_{\tau,p}\!\left(N^{p/12+1/18}\right).
+\] 这里 \(x_+=\max(x,0)\)。和式只有有限项。取 \(p=0\) 得尾计数，取 \(p=2\) 得尾二阶矩。最大值对应系数 \(\max_j a_jj^{-1/4}=6\cdot3^{-1/6}\)；阈值在该常数以上时，充分大 \(N\) 没有满足条件的整数。
+
+证明：置 \(T=N^{1/12}\)。由式 (15) 及附录的余项改进，只有立方数可能达到此阈值（充分大 \(N\)）；写 \(n=(jh^4)^3\)，\(j\) 无四次幂因子，则 \(r(n)=a_jh+O(N^{1/18})\)。由上界 \(h\le j^{-1/4}T\)，一切能计入的 \(j\) 都满足 \(a_jj^{-1/4}\ge\tau/2\)，因此只须考虑依赖于 \(\tau\) 的有限集合。对每个 \(j\)，实际阈值和 \(a_jh\ge\tau T\) 的判断至多在 \(O(N^{1/18})\) 个临界 \(h\) 上不同。阈值附近每项是 \(O_{\tau,p}(T^p)\)。其余计入项在 \(a_jh\asymp_\tau T\) 的范围内，可用均值定理以 \((a_jh)^p\) 代替，总代换误差为 \(O_{\tau,p}(T^pN^{1/18})\)；\(p=0\) 不需代换。最后在 \(h\in[\tau T/a_j,j^{-1/4}T]\) 求和，以相应的积分替换，误差 \(O_{\tau,p}(T^p)\)。该结论不推进到低重数区间。
+
+\appendix
+\section{五次参数式排除与可重算证书}\label{ux9644ux5f55ux4e94ux6b21ux53c2ux6570ux5f0fux6392ux9664ux4e0eux53efux91cdux7b97ux8bc1ux4e66}
+
+\textbf{无条件代数命题。} 若 $X,Y,Z\in\mathbb Q[t]$ 的最大次数为 $5$，且 $X^3+Y^3+Z^3=M\in\mathbb Q^\times$，则必有两项恒等相消。Conn--Vaserstein 在式 (5) 后记载了这条排除结果 \cite{cv}，并引用 Payne--Vaserstein \cite{pv}。以下给出独立的消元复证及可重算证书。
+
+先处理 \(X+Y\equiv0\) 的退化情形：此时 \(Z^3=M\)，而 \(X=-Y\) 可任取五次多项式。这正是命题中排除恒等抵消的原因。
+
+由 低次分类 的次数比较，排列之后 \(S=X+Y\) 二次，\(Z\) 四次，\(D=X-Y\) 五次，并且 \(M\) 为有理立方。将三项同除以其有理立方根，化为 \(M=1\)。现在有 \[
+ 3SD^2=4(1-Z^3)-S^3,\qquad S\mid (Z-1)(Z^2+Z+1).
+\] 右端乘积的两因子互素，且 \(Z^2+Z+1\) 在有理点没有零。因此只可能 \(S\mid Z-1\) 或 \(S\mid Z^2+Z+1\)，包括了二次式有重根或非实根的情况。写 \(Z=K+SR\)，其中 \(K\) 是除以 \(S\) 的余式，\(R\) 二次。比较首项知 \(-4\,\operatorname{lc}(R)^3/3\) 是非零有理平方，故 \(\operatorname{lc}(R)=-3q^2\)，\(q\in\mathbb Q^\times\)。配方及有理仿射换元后可设 \[
+ R=-3J,\quad J=t^2+u,\qquad
+ D^2=36S^2J^3-36SKJ^2+12K^2J-S^2/3+\frac{4(1-K^3)}{3S}.
+ \tag{20}
+\]
+
+\textbf{情形 A：\(K=1\)。} 写 \(S=at^2+bt+c,\ a\ne0\)，称 (20) 右端为 \(G\)。交换 \(X,Y\) 后取首项为 \(6at^5\) 的平方根。无穷远处 Laurent 展开的多项式部分唯一，必须有 \[
+ D=6S(t^3+3ut/2)+9u^2(at+b)/4-3t .
+\] 设 \(R_i=[t^i]48(G-D^2)\)。比较 \(R_4=R_3=0\) 得 \[
+ a(27u^3+2)-162cu^2+108u=0,\quad
+ b\big(a(27u^3+2)-81cu^2+54u\big)=0 .
+\] \(27u^3+2\ne0\) 对任何有理数成立。若 \(b\ne0\)，相减即推出 \(a(27u^3+2)=0\)，矛盾。代入 \(b=0,\ a=(162cu^2-108u)/(27u^3+2)\)，置 \(P=R_0/16,\ V=(27u^3+2)^2R_2/36\)。二者均为整系数多项式。结式 \(\operatorname{Res}_c(P,V)\) 次数为 18，模 5 化为 \[
+ -u^{18}+2u^{15}+2u^{12}-2u^9+u^3+1 .
+\] 其在 \(0,1,2,3,4\) 处依次为 \(1,3,4,4,1\bmod5\)，首项非零，故不可能有有理根。
+
+\textbf{情形 B：\(S\mid K^2+K+1\)。} 此时 \(K\) 非常数且一次，可写成 \[
+ K=(t-b_0-c_0)/(2c_0),\qquad
+ S=a((t-b_0)^2+3c_0^2),\quad ac_0\ne0 .
+\] 这恰好包括 \(Z\) 在两个非实根取两个原始三次单位根的情形。作 \(t=c_0 T\)，置 \[
+ b=b_0/c_0,\quad x=(ac_0^4)^{-1},\quad h=c_0^{-6},\quad
+ u'=u/c_0^2,\quad D'=xD(c_0T)/c_0.
+\] 重记 \(T,u',D'\) 为 \(t,u,D\)，并在下式重置 \(S=(t-b)^2+3,\ K=(t-b-1)/2,\ J=t^2+u\)。则 \[
+ D^2=G:=36S^2J^3-36xSKJ^2+12x^2K^2J-hS^2/3+
+      \frac{4x^3(1-K^3)}{3S}.
+\] 同样选首项为 \(6t^5\) 的平方根，其多项式部分为 \[
+ D=6S(t^3+3ut/2)+9u^2(t-2b)/4-3xKt-3xu/4 .
+\] 仍设 \(R_i=[t^i]48(G-D^2)\)。\(R_4=0\) 唯一解出 \(h\)，代入 \(R_i\) 得 \(P_i\)。若 \(u=0\)，则 \(P_2=-36x^2(5b^2-2b+5)\ne0\)。故 \(u\ne0\)。写 \(x=6uz\)，置 \(W_i=P_i/u^2\)，则 \(z\ne0\)，且 \[
+ W_3=648z(u-U),\qquad
+ U=-4(b^3+2b^2z+bz^2+2bz+3b-z^2)/z .
+\] 代入 \(u=U\)，置 \(F_1=z^2 W_1/1728,\ F_2=-z^2 W_2/1296\)，两者均为 \(\mathbb Z[b,z]\) 中的多项式。直接计算得 \[
+ \operatorname{Res}_b(F_1,F_2)=62208z^{22} A_2 A_4 A_6 ,
+\] 其中 \[
+ \begin{split}
+ A_2&=z^2-12z-9,\\
+ A_4&=z^4+9z^3+30z^2+72z+189,\\
+ A_6&=z^6-27z^5-54z^4-657z^3-567z^2-486z-729.
+ \end{split}
+\] \(A_2\) 判别式 \(180\) 不是平方；\(A_4,A_6\) 都是首一整系数且模 2 没有根。故不存在非零有理 \(z\)。两种情形都已排除。
+
+\textbf{对主定理余项的加强。} 在 (E) 下，(14) 右端可以统一为 \[
+ O_\varepsilon\big(n^\varepsilon+
+ \mathbf 1_{m_n\in\mathcal S_\varepsilon}h_6(w)\big).
+\] 因此 (15) 的误差可改为 \(O(n^{1/18})\)，(1) 的误差可改为 \(O(N^{1/18})\)，在 \(n=729h^{12}\) 或 \(h^{12}\) 上的误差可改为 \(O(h^{2/3})\)。尾分布与高阶矩的证明用较弱的估计即可。五次分类只作为改善余项的已知输入，不列作本文的原创贡献。
+
+\textbf{可重算的消元证书。} 以下只用 SymPy 的有理数精确运算和多项式结式，不以数值拟合、多项式根的近似值或有限范围搜索代替证明。
+
+随稿的 Python 脚本计算并验证本附录的两条结式，复算命令见 README。
+
+\begin{thebibliography}{10}
+\bibitem{dw} M. Davidson and T. D. Wooley, \emph{Bombieri--Lang, hypothesis K* and Waring's problem}, 2026 preprint, Lemma 4.1 and Remark 4.2. \href{https://hexagonmath.org/pdf/2612.01182v1}{原文}
+\bibitem{mahler} K. Mahler, \emph{Note on hypothesis K of Hardy and Littlewood}, J. London Math. Soc. 11 (1936), 136--138. \href{https://doi.org/10.1112/jlms/s1-11.2.136}{原文}
+\bibitem{mordell} L. J. Mordell, \emph{On sums of three cubes}, J. London Math. Soc. 17 (1942), 139--144. \href{https://doi.org/10.1112/jlms/s1-17.3.139}{原文}
+\bibitem{pv} G. Payne and L. Vaserstein, \emph{Sums of three cubes}, in The Arithmetic of Function Fields, 1992, 443--454. \href{https://doi.org/10.1515/9783110886153.443}{原文}
+\bibitem{cv} W. Conn and L. Vaserstein, \emph{On sums of three integral cubes}, Contemp. Math. 166 (1994), 285--294; author version, discussion of (5). \href{https://personal.science.psu.edu/lxv1/113P.pdf#page=5}{原文}
+\bibitem{maynard} J. Maynard, \emph{Sums of three positive cubes}, J. London Math. Soc. (2026). \href{https://doi.org/10.1112/jlms.70554}{原文}
+\bibitem{wang} V. Y. Wang, \emph{Sums of cubes and the Ratios Conjectures}, arXiv:2108.03398. \href{https://arxiv.org/abs/2108.03398}{原文}
+\end{thebibliography}
+\end{document}

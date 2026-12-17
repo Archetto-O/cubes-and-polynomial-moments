@@ -1,0 +1,636 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,amsmath,amssymb,mathtools}
+\usepackage[margin=25mm]{geometry}
+\usepackage{xcolor}
+\definecolor{linkblue}{HTML}{254C73}
+\usepackage[colorlinks=true,linkcolor=linkblue,urlcolor=linkblue,unicode]{hyperref}
+\urlstyle{same}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Noto Serif CJK SC}[AutoFakeBold=2,AutoFakeSlant=.18]
+\setmonofont{DejaVu Sans Mono}[Scale=.82]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.6pt
+\raggedbottom
+\setlength{\parindent}{1.8em}
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\contentsname}{目录}
+\renewcommand{\refname}{参考文献}
+\providecommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\disc}{Disc}
+\begin{document}
+\title{稀疏支持上的多项式临界矩\\[0.4ex]\large 从三次六阶矩到系数一致估计与支持压缩}
+\author{ChatGPT 6.3 \and Archetto}
+\date{2026 年 12 月 17 日\quad 研究札记}
+\maketitle
+\begin{abstract}
+对固定三次整系数多项式 $P$ 及任意 $A\subseteq \{1,\dots,M\}$，在截断 Vojta 不等式的指定版本下得到
+\[
+ \int_0^1\left|\sum_{x\in A} e^{2\pi i\alpha P(x)}\right|^6\,d\alpha\ll_{P,\varepsilon}M^\varepsilon|A|^3 .
+\]
+从而得到 $M^\varepsilon|A|^5$ 量级的八阶矩界，涵盖跨侧不共享坐标的八元组，并给出加权六阶矩及三重和集的推论。证明的核心是两个固定族上的同余与相对对角线估计，借助 Fujino 消没控制基底高度，最后以对数二形式排除唯一一类未被该估计覆盖的曲线。另在弱 Bombieri--Lang 下，通过对多项式系数空间分层，得到任意次数的系数一致临界矩及多项式曲线的混合估计；以矩阵子式压缩二参数支持，进而得到倍增有固定间隔地小于 \(8\) 时的无直径临界矩界。另给出一种以拟阵分拆直接从逐点界推出加权界的方法。
+\end{abstract}
+\noindent\textbf{逻辑依赖。} 本文将 \cite[Theorem A]{openai} 的有界次数、截断计数版本作为外部输入，另用 Fujino 的消没定理 \cite{fujino}。主结果无额外的稀疏度门槛。本文不重证这两项外部输入；文内新推导也未完整形式化。第 9 节另用 Davidson--Wooley 的弱 Bombieri--Lang 路线 \cite{dw,dwsys}，与前面的截断 Vojta 论证分开；相邻方法见 \cite{lizhai}。
+
+\section{定理与证明思路}\label{ux5b9aux7406ux4e0eux8bc1ux660eux601dux8def}
+
+固定 \[
+  P(X)=aX^3+bX^2+cX+d\in\mathbb Z[X],\qquad a\ne0.
+\] 对 \(M\ge2,\ A\subseteq\{1,\ldots,M\},\ K=|A|\)，写 \[
+ F_A(\alpha)=\sum_{x\in A}e^{2\pi i\alpha P(x)},\qquad
+ J_p(A)=\int_0^1|F_A(\alpha)|^p\,d\alpha.
+\] 要证且将在 第 7 节 推出的是：对任意 \(\eta>0\)， \[
+ \boxed{ J_6(A)\ll_{P,\eta} M^\eta K^3,\qquad
+         J_8(A)\ll_{P,\eta} M^\eta K^5. }\tag{1.1}
+\] 第二式只要用 \(|F_A|\le K\)。正交性表明 \(J_8\) 计入全部有序等和八元组；去掉跨侧有相同坐标的情形只会变小。若将 \(T_P(A)\) 定义为跨侧不共享坐标的有序等和八元组数，取 \(\eta=\varepsilon\) 即得 \(T_P(A)\ll_{P,\varepsilon}M^\varepsilon K^5\)，且不需 \(K^3>M^\varepsilon\)。
+
+\subsection{要证的是剔除一个固定代数例外后的逐点界}\label{ux8981ux8bc1ux7684ux662fux5254ux9664ux4e00ux4e2aux56faux5b9aux4ee3ux6570ux4f8bux5916ux540eux7684ux9010ux70b9ux754c}
+
+令 \[
+ U(x,y,z)=P(x)+P(y)+P(z).
+\] 本文的核心命题为：对每个 \(\theta>0\)，存在一个\textbf{非零且不随 \(M,t,A\) 改变}的 \(Q\in\mathbb Q[x,y,z]\)，使 \[
+ \sup_{t\in\mathbb Z}
+ \#\{(x,y,z)\in [1,M]^3\cap\mathbb Z^3:
+       U(x,y,z)=t,\ Q(x,y,z)\ne0\}
+ \ll_{P,\theta} M^\theta .\tag{1.2}
+\] 不能随意去掉 \(Q\ne0\)。例如Mahler 的经典参数族给同一目标多项式数量的三正立方表示。这里的关键恰恰是所有这些可能破坏逐点界的点可以统一收进一个与目标值无关的真代数集。它在任意 \(A^3\) 中只占 \(O_Q(K^2)\) 个点。
+
+证明分两次降维。第一步在光滑三次曲面的族上对同一纤维中的很多个点取纤维积；同余使这些点模一个素理想都落在相对对角线上。吹起对角线会产生一个系数随纤维积长度增长的典范除子项。Fujino 消没保证为此付出的基参数高度成本不随长度增长。Vojta 不等式于是迫使大量点中的一个大子集落在有界次数曲线上。第二步在这些曲线的正规化族上重复。唯一需要另行处理的是正规化为 \(\mathbb P^1\) 且只有一个无穷远点的曲线；非零对数二形式排除了这种曲线扫满泛三次曲面的可能性。
+
+\section{外部输入与高度约定}\label{ux5916ux90e8ux8f93ux5165ux4e0eux9ad8ux5ea6ux7ea6ux5b9a}
+
+\subsection{两个输入及其适用范围}\label{ux4e24ux4e2aux8f93ux5165ux53caux5176ux9002ux7528ux8303ux56f4}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \href{https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{OpenAI，\emph{Vojta's conjecture and strong Bombieri--Lang}，Theorem A，正文第 2 页}；\href{https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex\#L219-L271}{原始定理与归一化}。以下只用其非有效部分。固定数域 \(k\)，光滑、适当、整的 \(k\)-簇 \(X\)，约化且几何正规交叉的除子 \(D\)，大线丛 \(A_X\)，固定模型和包含无穷位的有限排除位集。任给次数界 \(r\ge1\) 和有理 \(\rho>0\)，存在真闭子集 \(Z\subsetneq X\) 以及常数，使 \(x\in (X\setminus Z)(\bar k)\)、\(F=k(x)\)、\([F:k]\le r\) 时 \[
+  h_{K_X+D}(x)
+      \le d(F)+N^{(1)}(D,x)+\rho h_{A_X}(x)+O(1).\tag{2.1}
+  \] 这里 \(d(F)=\log|\operatorname{Disc} F|/[F:\mathbb Q]\)。\(N^{(1)}\) 是在非排除有限位 \(w\) 上、约化落入 \(D\) 时将 \(\log\#\kappa(w)\) \textbf{只计一次}，最后除以 \([F:\mathbb Q]\)。使用绝对对数 Weil 高度。我们在每次应用前先固定整个总空间、模型、次数界及 \(\rho\)，不对随样本变化的单条曲线或单个曲面假设任何一致的 Vojta 常数。
+\item
+  \href{https://arxiv.org/pdf/1406.1834v5\#page=3}{O. Fujino，\emph{Notes on the weak positivity theorems}，Theorem 1.4(ii)，第 3 页}。用到的特例是：若 \(f:Y\to B\) 为光滑复射影簇之间的满射，\(E\) 为约化简单正规交叉除子，则对任意 ample Cartier 除子 \(H\) 和 \(i>0\)， \[
+    H^i(B,f_*\omega_Y(E)\otimes\mathcal O_B(H))=0.\tag{2.2}
+  \] 在原定理取 \(L=K_Y+E+f^*H,\ q=0\) 并用投影公式。差 \(L-(K_Y+E)=f^*H\) 当然相对半丰沛。后文可选择数域到复数域的嵌入，将 \(Y,B\) 基变换到复数域后使用该定理；射影情形的上同调与域扩张相容。
+\end{enumerate}
+
+相关工作是 \href{https://hexagonmath.org/pdf/2612.02121v2}{J. Li 与 S. Zhai，\emph{Waring--Goldbach for cubes and Prachar}，v2，第 6--10 节} 用共同同余研究三次六阶矩。其 Theorem 3 的相位是 \(x^3\)，系数模至多 1，右端按\textbf{整个长度}计；这里没有把长度替换成支持大小，也不将该文任何结论用作证明输入。
+
+除以上两个输入外，用到特征零下的射影解消和对数解消、光滑射影曲线的正规化、伴随公式、Hilbert 多项式、有限型数据向开集延拓、Weil 高度的基本性质等标准结果。以下把影响一致性的具体步骤写出。
+
+\subsection{高度约定及三个基本观察}\label{ux9ad8ux5ea6ux7ea6ux5b9aux53caux4e09ux4e2aux57faux672cux89c2ux5bdf}
+
+以下用 \(\bar k=\overline{\mathbb Q}\)。给定固定射影嵌入，\(h\) 表示其绝对对数高度。记 \(Nw=\#\kappa(w)\)。绝对归一化下，对任一固定有限组有理素数，所有上方素理想的 \(\sum\log Nw/[F:\mathbb Q]\) 一致有界。
+
+\begin{itemize}
+\tightlist
+\item
+  固定的态射（在其定义域上）把高度 \(\le L\) 的点送到高度 \(O(L+1)\) 的点；各固定有理映射在选定的正则开集上也如此。可用有限多个坐标图上的多项式齐次表示，应用高度三角不等式。因此固定的解消、吹起在同构开集上的逆映射也享有此界；常数可以依赖固定模型，特别可以依赖后文的长度 \(m\)。
+\item
+  若 \(H_0\) 为固定有效 Cartier 除子，则在其支集外 \(h_{H_0}\ge -O(1)\)。更具体地，在固定良模型上，若点的约化在一个有限位 \(w\) 落入 \(H_0\)，则 \[
+    h_{H_0}(x)\ \ge\ \frac{\log Nw}{[F:\mathbb Q]}-O(1).\tag{2.3}
+  \] 这是把典范截面的局部高度相加：良有限位上非负，接触时消失阶至少 1；其余固定有限多个位和无穷位上有统一下界。对射影空间中一个不含点的固定超曲面，所有良接触位的上述归一化总和也至多为次数乘点高加 \(O(1)\)。
+\item
+  若 \([F:\mathbb Q]\le D\) 且 \(F\) 由固定个数、高度 \(O(\log M)\) 的元素生成，则 \(d(F)=O_D(\log M)\)，隐含常数也依赖这些固定界。证明：在各生成元的整数线性组合中，可令系数落在 \(0,\ldots,D^2\) 且组合 \(\alpha\) 分离全部不同嵌入，因为每一对嵌入只排掉一个真超平面。于是 \(\mathbb Q(\alpha)=F,\ h(\alpha)=O(\log M)\)。其本原最小整系数多项式的首系数及各共轭的绝对值至多是 \(M^{O(1)}\)；乘首系数得到生成 \(F\) 的代数整数。用共轭差乘积估该整元的判别式，再用域判别式整除它即得。
+\end{itemize}
+
+称 \(b_j\) 是不可约簇 \(B\) 上的\textbf{泛序列}，若每个固定的真闭子集只含有限项。在有限维代数参数空间内总可取子列，使它在某个不可约闭包上为泛序列：取含无穷多项的最小维不可约闭集，再限制到这些项。对这样的序列，可以任意有限次缩小到非空开集，丢掉有限项即可。所有闭集都允许 \(\overline{\mathbb Q}\) 系数，全部固定几何数据只需在一个固定数域上定义。
+
+\section{相对对角线上的同余估计}\label{ux76f8ux5bf9ux5bf9ux89d2ux7ebfux4e0aux7684ux540cux4f59ux4f30ux8ba1}
+
+\subsection{精确叙述}\label{ux7cbeux786eux53d9ux8ff0}
+
+设 \(\bar B\) 是数域 \(k\) 上光滑、几何整的射影簇，维数 \(b_0\)，有甚丰沛除子 \(A_B\)；\(B\subseteq\bar B\) 是非空开集。设 \[
+   \pi:\mathcal X\longrightarrow B
+\] 为光滑射影族，几何纤维整、维数 \(e\ge1\)。给定一个相对简单正规交叉的约化除子 \(\mathcal D\)，置 \(\mathcal U=\mathcal X\setminus\mathcal D\)。在几何泛纤维上假设 \[
+  H^0(\mathcal X_{\bar\xi},
+        \omega_{\mathcal X_{\bar\xi}}(\mathcal D_{\bar\xi}))\ne0.
+  \tag{3.1}
+\] 给定 \(\mathcal X\hookrightarrow B\times\mathbb P^R\) 和上述资料的一个固定整数模型，允许排除固定有限多个素位。这里的``模型''只是把有限多个方程、开集及态射清除固定分母，必要时再删去有限多个坏素位。
+
+令 \(M_j\to\infty\)，\(b_j\in B(\bar k)\) 为泛序列，且 \(F_j=k(b_j)\)。令 \(T_j\subset\mathcal U_{b_j}(F_j)\) 为不同点组成的有限集。假设有固定常数 \(D_0,C_0\ge1\)、\(\lambda>0\)，有 \[
+ \begin{split}
+ [F_j:\mathbb Q]&\le D_0,\quad |T_j|\ge M_j^\lambda,\\
+ h_{A_B}(b_j),\ d(F_j),\ \max_{w\in T_j} h_{\mathbb P^R}(w)
+     &\le C_0\log M_j .
+ \end{split}\tag{3.2}
+\] 另设对每个 \(j\) 有一组 \(F_j\) 的有限素位 \(\Sigma_j\)，使 \[
+    \frac1{[F_j:\mathbb Q]}\sum_{v\in\Sigma_j}\log Nv
+          \le C_0\log M_j. \tag{3.3}
+\] 在这些位以外，基点约化在 \(B\) 内，且 \(T_j\) 的所有点在所选模型上的约化都落在 \(\mathcal U\) 内。关键是每个 \(j\) 用的是\textbf{全体点共用}的一组坏素位。
+
+\textbf{引理。} 存在一个固定正整数 \(m\)、一个固定真闭子集 \[
+ Z\subsetneq\mathcal X^{[m]}
+ :=\underbrace{\mathcal X\times_B\cdots\times_B\mathcal X}_{m\text{ 份}},
+\] 使对所有充分大的 \(j\)，可取 \(T'_j\subseteq T_j\)，满足 \[
+    |T'_j|\ge M_j^{\lambda/2},\qquad
+    (T'_j)^m\subseteq Z_{b_j}.
+    \tag{3.4}
+\] 而 \(Z_{b_j}\) 在对应的纤维积中为真闭子集。若 \(e=1\)，这样的序列根本不可能存在。
+
+\subsection{长度不影响基高度系数}\label{ux957fux5ea6ux4e0dux5f71ux54cdux57faux9ad8ux5ea6ux7cfbux6570}
+
+先任取 \(m\) 使 \(c_m=e(m-1)\ge2\)。记 \(\mathcal U^{[m]}\) 为开族的纤维积。把 \(\mathcal X^{[m]}\) 在 \(\bar B\times(\mathbb P^R)^m\) 中取闭包，然后作射影对数解消，得到 \[
+        f:Y\longrightarrow\bar B,\qquad E=Y\setminus\mathcal U^{[m]}
+\] （边界取约化结构）。\(Y\) 光滑射影且几何整，\(E\) 简单正规交叉，解消可取在光滑开集 \(\mathcal U^{[m]}\) 上为同构。几何整性来自基与光滑几何整纤维；闭包和双有理修改取包含该开集的分支。这里和下文用到的解消均可在特征零的定义域上完成。
+
+由 (3.1)，在几何泛纤维上将 \(m\) 份非零对数顶形式作外积，得到非零对数顶形式。在泛纤维上解消后仍如此（特征零下一并对边界的各个分层用泛光滑性，解消后的泛纤维光滑、边界正规交叉）：局部对数微分由 \(du/u\) 与正则微分生成；拉回时 \(u\) 在边界的逆像上为单位乘坐标的幂积，故拉回的对数微分仍是对数微分。取顶外幂后每个边界分支仍至多一阶极点。泛纤维上从绝对典范改写成相对典范只相差基点的一维线。故 \[
+        \mathcal F=f_*\omega_Y(E)
+\] 泛秩为正（域扩张检验非零即可）。用 (2.2) 知每个 \(q\ge1\) 均有 \[
+ H^i(\bar B,\mathcal F\otimes\mathcal O(q A_B))=0\quad(i>0).
+\] \(\chi(\bar B,\mathcal F(q A_B))\) 是次数 \(b_0\)、首项正的多项式；Euler 特征作为扭转次数的多项式恒等式对所有整数均成立。故在 \(q=1,\ldots,b_0+1\) 中至少一个值非零，且此值等于 \(h^0\)。乘上所缺的 \(A_B\) 的幂的非零截面，得到 \[
+ H^0\!\left(Y,\mathcal O_Y(K_Y+E+(b_0+1)f^*A_B)\right)\ne0 .
+ \tag{3.5}
+\] 也可直接用 Castelnuovo--Mumford 正则性得此结论。尤其系数是 \(b_0+1\)，并非 \(m(b_0+1)\)。这一步允许任意坏纤维，不需要假定它们的纤维积已经光滑或具典范奇点。
+
+\subsection{吹起与 Vojta 上下界}\label{ux5439ux8d77ux4e0e-vojta-ux4e0aux4e0bux754c}
+
+在 \(\mathcal U^{[m]}\) 中的相对小对角线 \(\Delta\) 由``所有 \(m\) 个点相同''定义。因为 \(\mathcal U\to B\) 光滑，它是光滑中心，余维为 \(c_m\)。在 \(Y\) 上吹起 \(\Delta\) 的闭包，再在边界上作对数解消，记复合态射为 \[
+ g:\widetilde Y\to Y,\quad \widetilde f=f\circ g,\quad
+ E'=(g^{-1}E)_{\rm red}.
+\] 在 \(g^{-1}\mathcal U^{[m]}\) 上保留原来的光滑吹起，不再修改；\(\widetilde Y\) 光滑射影，\(E'\) 为简单正规交叉。令 \(L_\Delta\) 为这个开集上的例外除子在 \(\widetilde Y\) 上的闭包。注意 \(L_\Delta\) \textbf{不计入} \(E'\)。在光滑簇上 \(L_\Delta\) 是有效 Cartier 除子。
+
+拉回 (3.5) 的一个非零截面。边界上由对数微分的拉回知至多为 \(E'\) 所允许的极点；在 \(L_\Delta\) 的泛点处原形式正则，吹起的 Jacobian 至少贡献 \(c_m-1\) 阶零点。具体地，中心局部方程为 \(u_1=\cdots=u_{c_m}=0\) 时，图 \(u_i=u_1v_i\ (2\le i\le c_m)\) 在顶微分里给出因子 \(u_1^{c_m-1}\)。因此有一个固定有效除子 \(W\) 使 \[
+ K_{\widetilde Y}+E'+(b_0+1)\widetilde f^*A_B
+       \sim (c_m-1)L_\Delta+W .\tag{3.6}
+\]
+
+给 \(\widetilde Y\) 选甚丰沛除子 \(A_m\)。对 \(\mathbf x=(x_1,\ldots,x_m)\in T_j^m\) 不全相同的元组，记 \(\widetilde{\mathbf x}\) 为同构开集上的唯一提升。它的点域\textbf{正是} \(F_j\)：所有坐标在 \(F_j\)，而投到基上得到 \(b_j\)。由 第 2.2 小节的高度性质，存在不随 \(j\) 变化的 \(C_m\ge1\)，使 \[
+ h_{A_m}(\widetilde{\mathbf x})\le C_m\log M_j+O_m(1).
+ \tag{3.7}
+\] 在 \(\Sigma_j\) 及取模型所排除的固定有限多个素位以外，原元组约化在 \(\mathcal U^{[m]}\) 中；提升的约化虽然可能在 \(L_\Delta\) 上，却不在 \(E'\) 上。理由是适当性给出唯一延拓，\(g\) 与约化相容，且 \(E'\) 映入 \(E\)。所以 \[
+ N^{(1)}(E',\widetilde{\mathbf x})\le C_0\log M_j+O_m(1).
+ \tag{3.8}
+\] 截断计数在每个坏位只算一次，不按 \(m\) 个坐标或边界分支重复。
+
+将 (2.1) 用在固定的 \((\widetilde Y,E')\) 上，次数界用 \(D_0\)。在 Vojta 例外集与 \(W\) 的支集以外，(3.2)、(3.6)--(3.8) 给出 \[
+ (c_m-1)h_{L_\Delta}(\widetilde{\mathbf x})
+    \le \big((b_0+3)C_0+\rho C_m\big)\log M_j+O_{m,\rho}(1).
+ \tag{3.9}
+\] 这里两个额外的 \(C_0\) 来自判别式和截断计数。未对 \(C_m\) 的增长速度作任何假设。
+
+\subsection{统一同余类及常数顺序}\label{ux7edfux4e00ux540cux4f59ux7c7bux53caux5e38ux6570ux987aux5e8f}
+
+取 \[
+ \delta=\frac{\lambda}{4D_0(R+1)}.
+\] 先选固定 \(m\) 足够大，使 \[
+      \big(e(m-1)-1\big)\frac{\delta}{D_0}
+             >(b_0+3)C_0+2. \tag{3.10}
+\] 再固定上述模型和 \(C_m\)，取有理数 \(0<\rho<1/C_m\)，最后固定 Vojta 例外集。与这些固定构造相关的所有不良约化都只排除有限多个素位：在开集上，光滑态射、其相对对角线的正则嵌入、吹起图及其例外除子均可同时在反演有限多个素数后延拓。特别地，在良位上对角线的逆像作为集合就是开集上的例外除子。
+
+由 (3.3)，大于等于 \(M_j^\delta\) 且在 \(\Sigma_j\) 下方的不同有理素数至多 \(D_0 C_0/\delta\) 个。逐次用 Bertrand 定理，可在 \[
+         M_j^\delta\le p_j\le C_* M_j^\delta
+\] 中选一个有理素数，避开它们及固定的有限排除集；\(C_*\) 与 \(j\) 无关。任取 \(v_j\mid p_j\) 在 \(F_j\) 中的上方素位。按 \(\mathbb P^R\) 中的\textbf{整个点}模 \(v_j\) 的约化分组，有至多 \[
+   (Nv_j)^{R+1}\le p_j^{D_0(R+1)}\ll M_j^{\lambda/4}
+\] 组，因基点相同，这确实给出族内点的同余。最大一组 \(T'_j\) 大小至少 \(M_j^{\lambda/2}\)，只要 \(j\) 充分大。
+
+其任一不全相同的 \(m\) 元组在 \(v_j\) 约化到相对小对角线，提升的约化落在 \(L_\Delta\) 上。由 (2.3) \[
+ h_{L_\Delta}(\widetilde{\mathbf x})
+   \ge\frac{\log Nv_j}{[F_j:\mathbb Q]}-O_m(1)
+   \ge\frac{\delta}{D_0}\log M_j-O_m(1).
+\] 这与 (3.9)、(3.10) 不相容，除非提升落在上述固定真闭例外集中。将它们用射影态射 \(g\) 送到 \(Y\)，限制到开集后在 \(\mathcal X^{[m]}\) 内取闭包，再加入全相同元组的对角线。所得 \(Z\) 仍为真闭子集：总空间不可约且双有理模型等维，每个真闭集的像维数严格较小。由泛序列性质，在充分大 \(j\) 的纤维上 \(Z_{b_j}\) 亦为真闭子集；例如用泛纤维维数及上半连续性。这证明 (3.4)。
+
+\subsection{为什么曲线族已不可能}\label{ux4e3aux4ec0ux4e48ux66f2ux7ebfux65cfux5df2ux4e0dux53efux80fd}
+
+若 \(e=1\)，在缩小的仿射基开集上，取一个在 \(Z\) 上消失、在总空间不恒为零的多齐次式 \(H\)，各组 \(\mathbb P^R\) 坐标的次数不超过某个固定 \(l\)。系数可以是基上的正则函数。泛序列保证对充分大的 \(j\)，此式在 \(\mathcal X_{b_j}^m\) 上仍不恒为零。事实上总空间非零开集在基上的像含一个非空开集。族的射影曲线次数有固定上界 \(d_0\)，例如由平坦射影族的 Hilbert 多项式。
+
+每一因子上的次数 \(l_i\le l\) 齐次式限制空间在 \(T'_j\) 上的求值为单射：若非零限制在那里全为零，Bézout 给出 \(|T'_j|\le l_i d_0\)，矛盾。求值时可给各点固定任一组齐次代表。在域上单射的张量积仍单射；把 \(H\) 的单项式按各因子分开，它在这些限制空间的张量积中给出非零元素（否则其在乘积上恒为零）。于是 \(H\) 不可能在 \((T'_j)^m\) 上全为零。这与 (3.4) 矛盾，证毕。 \(\square\)
+
+\section{从三次曲面降到有界次数曲线}\label{ux4eceux4e09ux6b21ux66f2ux9762ux964dux5230ux6709ux754cux6b21ux6570ux66f2ux7ebf}
+
+反设 (1.2) 对某个 \(\theta>0\) 不成立。枚举 \(\mathbb Q[x,y,z]\) 的非零多项式，用前 \(j\) 个的乘积测试断言。对每个这样的固定乘积，若在所有充分大的 \(M\) 上、对所有 \(t\) 都有上界 \(M^\theta\)，则将有界 \(M\) 的常数放大即已得到 (1.2)。故能取严格递增的 \(M_j\)、整数 \(t_j\) 和不同整点的集合 \(T_j\)，满足 \[
+ \begin{gathered}
+  T_j\subseteq [1,M_j]^3,\qquad |T_j|\ge M_j^\theta,\qquad
+  U(w)=t_j\quad(w\in T_j),\\
+  \text{每个固定非零 }Q_0\in\overline{\mathbb Q}[x,y,z]
+  \text{ 对充分大的 }j\text{ 在 }T_j\text{ 的每个点上都非零。}
+ \end{gathered}\tag{4.1}
+\] 最后一行对代数系数也成立，因为可取所在有限正规扩张上的共轭乘积。尤其 \(t_j\) 在仿射直线上形成泛序列，且 \(|t_j|\ll_P M_j^3\)。
+
+取 \(U=t\) 的射影闭包 \(\mathcal S_t\subset\mathbb P^3\)，齐次坐标 \([w:x:y:z]\)，令 \(\mathcal D_t\) 为 \(w=0\) 的截面。此截面是固定光滑平面三次曲线 \(x^3+y^3+z^3=0\)，故曲面在无穷远处也光滑。在仿射部分只有三个偏导数同时为零时才可能奇异，各坐标是固定二次式 \(P'\) 的根，故在基上去掉有限多个值就得到光滑射影族 \(\mathcal S\to B\)，其中 \(B\subset\mathbb A^1\)。光滑的射影超曲面在这里几何整，因为有不同正次数分量就必相交、在交点奇异，重分量亦不光滑。由伴随公式 \[
+   K_{\mathcal S_t}+\mathcal D_t\sim(-4+3+1)H=0.
+   \tag{4.2}
+\] 所以 第 3 节 可用，\(e=2,\bar B=\mathbb P^1,k=\mathbb Q\)。取非零整系数多项式 \(R\)，使 \(B\) 包含 \(R(t)\ne0\) 的开集并缩小到这个开集。固定坏素数及 \(R(t_j)\) 的素因子可作为 \(\Sigma_j\)，总对数 \(O_P(\log M_j)\)（固定模型常数允许在内）。其余素位上点 \([1:x:y:z]\) 不遇无穷远边界。因此公式 (3.2)--(3.3) 的高度与良约化条件全部满足，\(\lambda=\theta\)。
+
+由 (3.4) 取 \(|T'_j|\ge M_j^{\theta/2}\)。在仿射纤维积上，存在一个固定多项式 \[
+       H(t;x_1,y_1,z_1,\ldots,x_m,y_m,z_m)
+\] 在 \(Z\) 上为零而在纤维积上非恒零；这里可再缩小基并清分母。把每组的 \(P(z_i)\) 替换成 \(t-P(x_i)-P(y_i)\)，即按关于 \(z_i\) 的首一三次关系逐组作余式。余式中每个 \(z_i\) 的次数都至多 2，且余式非零：仿射坐标环是按这些首一关系逐次取商，其在基与所有 \(x_i,y_i\) 的多项式环上自由，基为 \(\prod_i z_i^{u_i}\ (0\le u_i<3)\)。故对充分大 \(j\) 特化 \(t=t_j\) 后余式仍非零。
+
+选固定 \(D\) 足够大，令 \[
+    \mathcal M=\{x^i y^r z^s:0\le i,r\le D,\ 0\le s\le2\}
+\] 使上述余式每组所需单项式均在内。若 \(\mathcal M\) 在 \(T'_j\) 上的求值列线性无关，则张量求值又给单射，余式不能在 \((T'_j)^m\) 上全为零。故这些列相关。\textbf{这里的求值矩阵是整数矩阵}，不必用 \(H\) 的系数去界定后续曲线的高度。
+
+具体地，设其秩为 \(r_j<|\mathcal M|\)，取一个可逆 \(r_j\) 阶子式及另一个非基列。在所取的行上解出该列对基列的线性组合，它对全部行成立。用 Cramer 法则清分母，得到非零 \(G_j\in\mathbb Z[x,y,z]\)，支集在 \(\mathcal M\) 内，且 \[
+       G_j|_{T'_j}=0,\qquad \max|\operatorname{coeff}G_j|
+                 \le M_j^{O_D(1)}. \tag{4.3}
+\] 因为矩阵元素至多 \(M_j^{2D+2}\) 且矩阵列数固定，这个界一致成立。\(G_j\) 关于 \(z\) 次数至多 2，故不可能在 \(U=t_j\) 的整张仿射曲面上恒为零。这里首先得到的是一个\textbf{可能可约、可能非约化}的曲线截集，不能直接把它当作光滑曲线。
+
+\section{变化曲线的统一参数化}\label{ux53d8ux5316ux66f2ux7ebfux7684ux7edfux4e00ux53c2ux6570ux5316}
+
+\subsection{选择几何分支并正规化}\label{ux9009ux62e9ux51e0ux4f55ux5206ux652fux5e76ux6b63ux89c4ux5316}
+
+将 \[
+          a_j=(t_j,\operatorname{coeff}_{\mathcal M}G_j)
+\] 视为固定维仿射空间内的有理点。由 (4.3) 高度 \(O_D(\log M_j)\)。取子列，使 \(a_j\) 在某个几何不可约的参数簇 \(B_0\) 上为泛序列。以下允许缩小到非空光滑仿射开集；在此开集上，\(t:B_0\to B\) 非常数，\(G\) 不为零而且仍关于 \(z\) 次数至多 2。尤其几何泛纤维上 \(U=t,\ G=0\) 不会包含整张曲面。
+
+先只在仿射空间中取这一交集。在几何泛纤维上其支集若非空，所有分支都是曲线：在光滑整曲面上一个不恒零的函数的非空零集各分支余维一。它不可能泛为空，否则由有限型映射像的可构造性缩基后处处为空，与 \(T'_j\ne\varnothing\) 矛盾。对每个\textbf{几何不可约分支}，取其约化结构的射影闭包，再取正规化，得到有限条光滑射影几何整曲线及其到 \(\mathbb P^3\) 的有限态射，各态射都双有理到像。这样不会引进齐次化时可能只存在于无穷远的额外分支。所有这些有限型数据都可在泛函数域的一个有限扩张上定义。
+
+以 \(B_0\) 在该扩张中的正规化给出有限支配覆盖 \[
+                    B'\longrightarrow B_0 .
+\] 选取几何不可约的模型；这些构造可先在 \(\overline{\mathbb Q}\) 上作，再将全体固定数据下降到某个数域 \(k\)。特征零下可缩小 \(B_0\) 使覆盖有限 étale、\(B'\) 光滑。往后若要去掉 \(B'\) 的某真闭集，可同时去掉它在 \(B_0\) 上的像，此像由于有限性而仍真闭。取 \(a'_j\) 为 \(a_j\) 上方任一几何点，它们在 \(B'\) 上也为泛序列。
+
+在 \(B'\) 的非空开集上，上述正规化给有限多个光滑射影几何整曲线族 \[
+      \mathcal C_i\longrightarrow B',\qquad
+      \nu_i:\mathcal C_i\longrightarrow B'\times\mathbb P^3.
+\] 使用的开集延拓细节如下。
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  将泛纤维的射影方程及态射延拓，缩基保证平坦、光滑、几何整纤维；在每个像分支上，泛纤维的双有理逆在一个稠密开集上正则。把此开集和两边的恒等式一并延拓，缩基后该开集外的像点在每个纤维中只有有界个。可把补集取成射影像中的闭集：它在泛纤维上为零维或空，缩基后由适当、拟有限从而有限，纤维基数一致有界。相应的态射在每个纤维上非恒定。
+\item
+  原仿射交集在基变换后按集合由这些像覆盖。确实，未覆盖部分是可构造集，其在基上的像为可构造集且不含泛点，缩基后消失。像在 \(U=t\) 的射影闭包上的方程也由泛点恒等式延拓。这里不要求原来的族既约或平坦。
+\item
+  在每个 \(\mathcal C_i\) 上取 \(\mathcal D_i=(\nu_i^{-1}\{w=0\})_{\rm red}\)。泛纤维的支集是非空有限个点，特征零下缩基可令 \(\mathcal D_i\) 相对有限 étale，且约化逆像的支集不变。非空性也来自射影曲线不能非恒定地映进仿射空间。无需令所有无穷远点为 \(k\)-有理截面。
+\end{enumerate}
+
+在每个 \(j\) 上先舍去上述有界个无逆映射的点，对其余点按所处的分支分配（交叉处任选）。取拥有最多点的分支再取子列，可固定为同一个 \(i\)。记其资料为 \(\mathcal C,\nu,\mathcal D_C\)。每个获选原坐标点由逆映射唯一地提升到相应开集内，得不同点集 \[
+       W_j\subseteq(\mathcal C\setminus\mathcal D_C)_{a'_j}(F_j),
+       \qquad F_j=k(a'_j),\qquad |W_j|\ge M_j^{\theta/3}
+       \tag{5.1}
+\] 对充分大 \(j\) 成立。全过程只经有限扩张和固定个数分支的选择。
+
+\subsection{第二次使用 第 3 节 的高度和素位}\label{ux7b2cux4e8cux6b21ux4f7fux7528-ux7b2c-3-ux8282-ux7684ux9ad8ux5ea6ux548cux7d20ux4f4d}
+
+覆盖固定有限，故 \([F_j:\mathbb Q]\) 一致有界。取 \(B'\) 的光滑射影紧化及固定甚丰沛嵌入。基点 \(a'_j\) 的高度为 \(O(\log M_j)\)：例如在仿射有限覆盖上取固定个数的整生成元，每个满足首一方程，系数为 \(B_0\) 上固定的正则函数。代入 \(a_j\) 后系数高度均为 \(O(\log M_j)\)，根也有此高度界（逐处用多项式根界）。再到固定射影嵌入只用固定映射。由 2.2，\(d(F_j)=O(\log M_j)\)。正规化提升用的是固定逆映射，故 \(W_j\) 的点在 \(\mathcal C\hookrightarrow B'\times\mathbb P^R\) 的一个固定相对嵌入下高度也为 \(O(\log M_j)\)。
+
+将 \(B'\) 在紧化中的补集放进一个固定超曲面，不让此超曲面包含整张紧化。泛序列最终避开它。把基点在约化时遇到这个超曲面的位和固定模型的例外位并入 \(\Sigma_j\)。由 (2.3) 后的观察，归一化总对数 \(O(\log M_j)\)。在这些位以外，基点仍在好基内，正规化上的点由射影性延拓；它在 \(\nu\) 下的像是原坐标点 \([1:x:y:z]\)，仍不在无穷远。因此该点不接触 \(\mathcal D_C\)。注意我们\textbf{不把正规化逆映射的非定义集加入边界}。它只用于在特征零选点和估高度；正向态射 \(\nu\) 已足够控制约化。这样 \(\Sigma_j\) 对全部 \(W_j\) 共用，未将各点坐标分母的素因子逐点累加。
+
+所以 第 3 节 所需条件除了泛纤维上的 (3.1) 外均已核查，且所有常数均在第二次选纤维积长度之前固定。
+
+\section{排除一极点有理曲线支配一般纤维}\label{ux6392ux9664ux4e00ux6781ux70b9ux6709ux7406ux66f2ux7ebfux652fux914dux4e00ux822cux7ea4ux7ef4}
+
+设 \(\mathcal C\to B'\) 的几何泛纤维亏格为 \(g\)，约化边界的几何点数为 \(s\ge1\)。若 \(g\ge1\)，已有非零正则一形式；若 \(g=0,\ s\ge2\)，则 \(\omega_{\mathbb P^1}(D)\simeq\mathcal O(s-2)\) 也有非零截面。此两类（包括 \(\mathbb G_m\) 型）都由 第 3 节 的曲线结论和 (5.1) 导出矛盾。
+
+剩下 \(g=0,\ s=1\)。我们证明获选的这一个族不可能属于此类。
+
+首先，忘掉基参数的 \(\nu\) 到 \(\mathbb P^3\) 的像在仿射 \(\mathbb A^3\) 中必须稠密；否则有固定非零代数系数多项式在其全部仿射像上消失，与 (4.1) 矛盾。这一像上的基值 \(t\) 就是 \(U(x,y,z)\)。因此把基和曲面都移到 \(t\) 的泛点上，仍得到到泛曲面的支配态射。具体地，在开集 \(B\) 上，仿射曲面族的总空间与 \(U^{-1}(B)\subset\mathbb A^3\) 同构；支配性等价于函数域单射，改以 \(\overline{\mathbb Q}(t)\) 为底域后单射不变。
+
+令 \(k_t=\overline{\mathbb Q}(t)\)。在这个底域上，把 \(B'\) 的泛 \(t\) 纤维的一个光滑稠密开集记为 \(V\)，把相应的曲线族、边界、到泛三次曲面的映射写成 \[
+    p:C\to V,\qquad D_C\subset C,\qquad
+    \Phi:C\to S=\mathcal S_t,\qquad D_S=\mathcal D_t.
+\] 这里 \(C\) 光滑，\(p\) 光滑射影，曲线在 \(\Phi\) 下非恒定，\(D_C\) 相对有限 étale；\(\Phi^{-1}D_S\) 的支集就是 \(D_C\)。可以在几何泛纤维上检验下面的微分论证。由 (4.2)，\(S\) 有一个非零的全局对数二形式 \[
+       \Omega\in H^0(S,\Omega^2_{S/k_t}(\log D_S)).
+\] 在 \(S\setminus D_S\) 上它处处非退化。拉回 \(\Phi^*\Omega\) 是 \(C\) 上沿 \(D_C\) 至多对数极点的二形式；无穷远点的重数不妨碍这一点，因为 \(d(u z^h)/(u z^h)=du/u+h\,dz/z\)。
+
+相对维数为一，故对数余切正合列的二阶外幂给出 \[
+ 0\to p^*\Omega^2_{V/k_t}
+   \to \Omega^2_{C/k_t}(\log D_C)
+   \to p^*\Omega^1_{V/k_t}\otimes\Omega^1_{C/V}(\log D_C)
+   \to0 .\tag{6.1}
+\] 在 \(p\) 的几何泛纤维上，最右项是若干份 \(\Omega^1_{\mathbb P^1}(\log\{\infty\})=\mathcal O(-1)\)，没有非零截面。所以 \(\Phi^*\Omega\) 在最右项中的像在泛点为零，亦即它和任何竖直切向量收缩都为零。
+
+但特征零、\(\Phi\) 支配保证其泛点微分满射到曲面的二维切空间，而在泛曲线上非恒定又保证竖直切方向的像非零。取一个有非零像的竖直向量，再取另一个向量使两者的像线性独立，\(\Phi^*\Omega\) 在此二者上的取值就非零。矛盾。
+
+这排除了最后一种可能，(4.1) 不成立。故 (1.2) 得证。 \(\square\)
+
+\section{均值估计及其推论}\label{ux5747ux503cux4f30ux8ba1ux53caux5176ux63a8ux8bba}
+
+\subsection{两项和的统一界}\label{ux4e24ux9879ux548cux7684ux7edfux4e00ux754c}
+
+对每个 \(\sigma>0\)， \[
+   \sup_{u\in\mathbb Z}
+    \#\{(x,y)\in [1,M]^2\cap\mathbb Z^2:P(x)+P(y)=u\}
+        \ll_{P,\sigma} M^\sigma . \tag{7.1}
+\] 确实，令 \[
+  X=3ax+b,\quad Y=3ay+b,\quad L=9ac-3b^2,\quad
+  C=27a^2d+2b^3-9abc .
+\] 则 \(27a^2 P(x)=X^3+LX+C\)，从而 \[
+   (X+Y)(X^2-XY+Y^2+L)=27a^2 u-2C .
+\] 右边非零且有解时绝对值 \(O_P(M^3)\)，故首因子只有 \(O_{P,\sigma}(M^\sigma)\) 种可能。固定非零 \(X+Y\) 后，剩下一元二次方程，至多二解。右边为零时，\(X+Y=0\) 给固定的 \(x+y\)，因 \(x,y\) 为正整数，解数 \(O_P(1)\)；或者正定二次型 \(X^2-XY+Y^2=-L\) 也只有 \(O_P(1)\) 个整数解。这证明 (7.1)，不要求 \(a\) 为正。
+
+\subsection{六阶矩的计数}\label{ux516dux9636ux77e9ux7684ux8ba1ux6570}
+
+若 \(K=0\) 结论显然，以下 \(K\ge1\)。取 (1.2) 的 \(\theta=\eta\)，记 \[
+ r(t)=\#\{(x,y,z)\in A^3:U(x,y,z)=t\}=r_0(t)+r_1(t),
+\] 其中 \(r_0\) 计 \(Q\ne0\)，\(r_1\) 计 \(Q=0\)。逐项有 \[
+ \begin{split}
+   \sum_t r(t)&=K^3,\qquad \|r_0\|_\infty\ll_{P,\eta} M^\eta,\\
+   \|r\|_\infty&\ll_{P,\eta} K M^\eta,\qquad
+   \sum_t r_1(t)\ll_{P,\eta} K^2.
+ \end{split}\tag{7.2}
+\] 第三项是固定一个坐标后用 (7.1)。第四项只用固定非零多项式的格点零集估计：总次数 \(D_Q\) 的非零多项式在 \(A^3\) 至多有 \(D_Q K^2\) 个零点。对变量个数归纳，设最后变量次数为 \(s\)：首系数非零的每个前两坐标对至多给 \(s\) 个零点，首系数为零的至多有 \((D_Q-s)K\) 对，每对至多给 \(K\) 个零点。
+
+正交性给 \[
+ \begin{aligned}
+ J_6(A)
+   &=\sum_t r(t)^2
+    =\sum_t r(t)r_0(t)+\sum_t r(t)r_1(t)\\
+   &\le \|r_0\|_\infty\sum_t r(t)+\|r\|_\infty\sum_t r_1(t)
+    \ll_{P,\eta}M^\eta K^3 .
+ \end{aligned}\tag{7.3}
+\] 这是对所有集合的估计，稀疏度不受限制。最后 \[
+ \boxed{\quad T_P(A)\le J_8(A)\le K^2J_6(A)
+        \ll_{P,\varepsilon} M^\varepsilon K^5.\quad}\tag{7.4}
+\] 正交性自始至终按有序坐标计数，没有禁止同侧重复；第一步仅使用``跨侧不交''的解集包含于全部解集。不需要把模同余碰撞解释为整数等式。 \(\square\)
+
+\subsection{两个直接推论}\label{ux4e24ux4e2aux76f4ux63a5ux63a8ux8bba}
+
+其一，Cauchy 给 \[
+          |P(A)+P(A)+P(A)|\gg_{P,\eta}M^{-\eta}K^3 .
+\] 其二，对任意复系数 \((a_x)_{1\le x\le M}\)， \[
+ \int_0^1\left|\sum_{x=1}^M a_x e^{2\pi i\alpha P(x)}\right|^6\,d\alpha
+       \ll_{P,\eta} M^\eta\left(\sum_{x=1}^M |a_x|^2\right)^3 .
+ \tag{7.5}
+\] 证明：按正交性展开后在六元计数中取绝对值，可先把系数换为模长。把模长降序记为 \(v_1\ge\cdots\ge v_M\ge v_{M+1}=0\)，相应的前 \(j\) 个指标组成集合 \(A_j\)。非负系数和正好是 \(\sum_{j=1}^M (v_j-v_{j+1})F_{A_j}\)。用 \(L^6\) 三角不等式，将 (7.3) 的指数取为 \(\eta/2\)，得其 \(L^6\) 范数至多为常数乘 \[
+ M^{\eta/12}\sum_{j=1}^M(v_j-v_{j+1})\sqrt j
+  = M^{\eta/12}\sum_{j=1}^M v_j(\sqrt j-\sqrt{j-1})
+  \ll M^{\eta/12}\sqrt{\log(2M)}\,\|a\|_2 .
+\] 取六次方，吸收对数即得。
+
+\section{依赖与量词}\label{ux4f9dux8d56ux4e0eux91cfux8bcd}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{固定性。} 先固定 \(P,\theta\)。假如找不到统一例外多项式，第 4 节 才挑出避开任意固定真代数集的点集序列。总空间或参数簇可取决于这条反证序列，但一经选定不再随 \(j\) 换。这就足够证明存在 \(Q=Q(P,\theta)\)；没有给出可操作的次数界。
+\item
+  \textbf{两次应用的参数顺序。} 第一次先固定三次曲面族，选 \(\delta,m,\rho\) 后由 (3.4) 得 \(D\)。此时才构造有限维的曲线参数空间及其有限覆盖。第二次允许按新固定的点域次数、高度、参数维数、嵌入维数重新选 \(\delta,m,\rho\)，再用另一固定总空间的 Vojta 例外集。未令 \(m\) 跟随 \(M_j\) 增长。
+\item
+  \textbf{唯一放大量。} (3.9) 左端的 \(e(m-1)-1\) 来自光滑开集内的相对对角线，(3.5) 的基高度系数 \(b_0+1\) 不依赖于 \(m\)；(3.8) 按所有点共用的坏素位截断。依赖 \(m\) 的高度比较常数仅乘可任意缩小的 Vojta 容差，固定模型带来的有限素位只产生加性常数。
+\item
+  \textbf{例外没有丢失。} 三次曲面的奇异纤维、可能分裂或非约化的低次截集、无穷远点的重数、正规化非同构处和有理曲线的一极点分支，分别由 (4.1)、第 5 节 和 第 6 节 处理。证明没有断言每个 \(t\) 都只有 \(M^{o(1)}\) 个三项表示。恰是 (7.2) 的最后一项使 Mahler 型例外可以保留。
+\item
+  \textbf{核查范围。} 本推导使用的是上列预印本 Theorem A 的书面定理。关于该外部定理的形式化与独立核查，可另见 \href{https://math.mit.edu/~drew/vojta/}{A. V. Sutherland 的独立检查记录}。外部定理的形式化核查不等于 第 1 节--第 8 节 的形式化核查。本札记的证明不依赖项目中此前的其他估计。
+\end{itemize}
+
+
+\section{弱 Bombieri--Lang 路线：次数与系数的一致推广}\label{sec:weak-bl-general}
+\subsection{主结论与适用范围}
+本节独立于第 2--7 节，不使用截断 Vojta 不等式或 Fujino 消没。以下假设
+\emph{弱 Bombieri--Lang 在 \(\mathbb Q\) 上成立}：正维光滑射影几何整的一般型簇的有理点不 Zariski 稠密。常数不要求有效。
+
+\medskip
+\noindent\textbf{定理（系数一致的混合临界估计）。}
+设 \(d\ge3\)，\(P_1,\ldots,P_{2d}\in\mathbb Z[X]\) 的次数均为 \(d\)。取任意整数 \(b_i,q_i\)，\(q_i\ne0\)，正整数 \(L_i\)，并令
+\[
+ A_i\subseteq b_i+q_i\{0,\ldots,L_i-1\}.
+\]
+任意复权重 \(w_i:A_i\to\mathbb C\)、任意整数 \(t\) 满足
+\[
+ \left|\sum_{\substack{x_i\in A_i\\\sum_iP_i(x_i)=t}}
+             \prod_{i=1}^{2d}w_i(x_i)\right|
+ \ll_{d,\varepsilon}
+   \left(\prod_{i=1}^{2d}L_i\right)^{\varepsilon/(2d)}
+   \prod_{i=1}^{2d}\|w_i\|_{\ell^2(A_i)}. \tag{9.1}
+\]
+常数独立于所有多项式系数、右端 \(t\)、平移 \(b_i\) 及步长 \(q_i\)。
+取指标权重且 \(L_i=2M+1\) 得到 \(M^\varepsilon\prod_i|A_i|^{1/2}\)。
+取 \(P_i=P\) 和 \(-P\) 各 \(d\) 次，即得临界 \(2d\) 阶矩；例如四次多项式给出八阶矩 \(\ll_\varepsilon M^\varepsilon|A|^4\)，常数无需依赖该四次多项式。
+对三次多项式仍只是 \(M^\varepsilon\) 允许下的六阶矩估计，未证明三个正立方和二阶矩的线性上界。
+
+\subsection{几何输入：整个参数族上的块引理}
+\noindent\textbf{块引理。}
+固定 \(d\ge3\) 和 \(\eta>0\)。令 \(F\in\mathbb Q[z_1,\ldots,z_d]\) 的次数为 \(d\)，且它的最高齐次部分 \(F_d\) 在 \(\mathbb P^{d-1}\) 定义光滑超曲面。存在非零多项式 \(H_F\in\mathbb Q[z_1,\ldots,z_d]\)，使
+\[
+ \deg H_F\ll_{d,\eta}1,\qquad
+ \sup_{t\in\mathbb Q}\#
+ \{z\in[-M,M]^d\cap\mathbb Z^d:F(z)=t,\ H_F(z)\ne 0\}
+ \ll_{d,\eta} M^\eta . \tag{9.2}
+\]
+两个常数均不依赖 \(F\)。例外多项式本身可以随 \(F\) 变化，但不能随 \(t\) 或 \(M\) 变化。
+
+\smallskip
+\noindent\emph{证明。}
+选整数 \(m\ge2\) 使 \(2/m\le\eta\)，令 \(D=md-2\)。
+把符合条件的 \(F\) 视为有限型系数空间 \(S\) 的有理点。先在任一不可约参数子簇的泛点工作。取一固定整数矩阵 \(B\)（尺寸 \(d\times D\)），置
+\[
+ \mathcal L(u)=B(u_1^m,\ldots,u_D^m)^{\mathsf T}.
+\]
+要求任意 \(d\) 列线性无关，任意少于 \(d\) 列的张成空间在射影化后与 \(F_d=0\) 横截（单列的点不在 \(F_d=0\) 上）。
+这些是关于 \(B\) 的非空 Zariski 开条件，由光滑超曲面的一般线性截面性质及一般位置得到；整矩阵在仿射矩阵空间中 Zariski 稠密。固定 \(B\) 后，这些条件在系数空间的一片稠密开集上继续成立。缩到这片开集。
+
+令 \(F^{h}(z,v)=v^dF(z/v)\) 为通常的齐次化。对平移 \(c\in\mathbb A^d\) 及目标 \(t\) 考虑
+\[
+ Y_{F,c,t}:\quad F^{h}(\mathcal L(u)+cw^m,w^m)-tw^{md}=0
+ \quad\text{于 }\mathbb P^{D}_{[u:w]}. \tag{9.3}
+\]
+这里不能只说“典范奇点在变形中保持”：需要核对泛纤维及无穷远处的横截奇点。
+仿射图 \(w=1\) 在泛 \((F,c,t)\) 光滑，由图形族
+\(t=F(\mathcal L(u)+c)\) 的泛光滑性得到。
+在 \(w=0\) 且 \(\mathcal L(u)\ne0\) 处，方程的 \(u\) 导数仅由 \(F_d(\mathcal L(u))\) 决定；非零 \(u_j\) 所对应列的张成性质和前述横截性保证至少一个导数非零。
+在 \(w=0,\mathcal L(u)=0\) 处，至少 \(d+1\) 个 \(u_j\) 非零，因而 \(d\mathcal L\) 满秩。用
+\((u,w)\mapsto(z,w)=(\mathcal L(u)+cw^m,w)\)（在射影仿射图中先取一非零 \(u_j\) 为 \(1\)），局部方程光滑拉回自
+\[
+ F^h(z,w^m)-tw^{md}=0. \tag{9.4}
+\]
+以权 \((m,\ldots,m,1)\) 吹起原点，方程的权重为 \(md\)，等于权重和减一，故此修改在超曲面上是 crepant，即不增加相对典范除子。
+在 \(w\) 图，严格变换是 \(F(\bar z)=t\) 与仿射直线的乘积。
+在 \(z_i\) 图，取 \(z_i=s^m\)、\(w=s\bar w\)、\(z_j=s^m\bar z_j\)，覆盖上的方程是
+\(F^h(\bar z,\bar w^m)-t\bar w^{md}=0\)，\(\bar z_i=1\)，另有自由坐标 \(s\)。
+当 \(\bar w\ne0\) 时，这是 \(F(z)=t\) 在 \(z_i\ne0\) 开集上的 étale 覆盖；当 \(\bar w=0\) 时，光滑性来自 \(F_d=0\)。
+取泛 \(t\) 保证 \(F(z)=t\) 光滑。
+\(\mu_m\) 在 \((s,\bar w)\) 上以相反权重作用，不动点仅在二者皆零处，因此商在余维一无分支，且为 klt。
+(9.4) 是 Gorenstein，crepant 修改遂给出典范奇点。这推广了 \cite[Proposition 3.1 and Remark 3.4]{dw} 的局部计算；低次项在吹起后的图上保留，不能把它们直接删去。
+泛纤维是几何整的：超曲面连通，其可能奇点只在上面的无穷远子簇，余维为 \(d\)，故由 Serre 判据正规。
+伴随公式给 \(K_Y=\mathcal O_Y(md-D-1)=\mathcal O_Y(1)\)，典范奇点保证射影解消仍为一般型。
+
+现在把 \cite[Proposition 2.1]{dw} 的弱 Bombieri--Lang 族一致性应用于整个 \((F,c,t)\) 参数族。它给射影总族的一个稠密开集 \(U\)，使每一纤维在 \(U\) 内有至多 \(C\) 个有理点。\emph{这里不是逐个 \(F\) 取常数。}
+在 \(w=1\) 图，总族是 \((F,c,u)\) 的图形族。必要时把系数底空间缩为仿射开集，可取一个非零正则函数 \(g(F,c,u)\) 在 \(U\) 的补集上消失。代入 \(c=z-\mathcal L(u)\)，展开为
+\[
+ g(F,z-\mathcal L(u),u)=\sum_{\nu}H_\nu(F,z)u^\nu .
+\]
+替换是仿射图的自同构，至少一个系数作为 \((F,z)\) 的函数非零。选这样的 \(H_\nu\)，进一步缩小系数开集，使它对每个 \(F\) 特化后是非零的 \(z\) 多项式，取作 \(H_F\)。
+令 \(\beta\) 为展开式的 \(u\) 总次数上界，\(Q=\lfloor M^{1/m}\rfloor\)。对每个 \(H_F(z)\ne0\) 的解，至少 \(Q^D-\beta Q^{D-1}\) 个 \(u\in\{1,\ldots,Q\}^D\) 对应到 \(U\)。
+另一方面 \(c=z-\mathcal L(u)\) 整且 \(\|c\|_\infty\ll_B M\)，每个固定 \((F,c,t)\) 在 \(U\) 内至多给 \(C\) 个 \(u\)。计数得 \(O(M^d/Q^D)=O(M^{2/m})\)；\(Q<2\beta\) 的有限范围以平凡界吸收。
+
+对被删去的系数闭集的每个不可约分支重复上述过程。每次剩余部分的维数严格下降，且分支有限，所以只得到有限多个层。在每层选用固定的 \(B,U,g\)，再取常数及次数的最大值，得到 (9.2)。若一个 \(\mathbb Q\)-不可约分支非几何整，它的有理点落在其共轭几何分支交会构成的真闭集，可直接降维；不需把弱 Bombieri--Lang 换成其他数域上的假设。 \(\square\)
+
+\subsection{从块引理到任意支持与权重}
+先取同一个 \(P\)、同一个 \(A\subseteq[-M,M]\)、无权重，设 \(K=|A|\ge1\)。
+在等和 \(\sum_{i\le d}P(x_i)-\sum_{i>d}P(x_i)=0\) 中，对每个 \(d\) 坐标块 \(J\) 应用 (9.2)；块相位的最高齐次部分为非零系数对角型，故光滑。
+有一个块 \(H_J(x_J)\ne0\) 时，固定其余 \(d\) 个坐标，至多 \(O_{d,\eta}(M^\eta K^d)\) 个解（块的总数只依赖 \(d\)）。
+
+剩余点在 \(W=\{H_J(x_J)=0\text{ 对所有 }J\}\) 内。每个分支上任意 \(d\) 个坐标函数代数相关，故 \(\dim W\le d-1\)。
+\emph{不能}以对任意一般线性投影后的像点数是 \(O(K^{d-1})\) 为理由，因为投影坐标不一定仍取值于 \(A\)。
+所需的是坐标格点引理 \cite[Lemma 4.3]{dwsys}：总次数 \(\Delta\)、维数至多 \(r\) 的代数集在 \(A^n\) 内有至多 \(\Delta K^r\) 个点。对不可约正维分支选一个非常值坐标，逐个在 \(A\) 的取值切出低一维超平面截面；Bézout 控制各截面总次数，再归纳。由 (9.2) 及 Bézout，\(W\) 的次数有统一上界，因此该部分至多 \(O_{d,\eta}(K^{d-1})\)。
+
+于是 \(2d\) 阶矩至多 \(O_{d,\eta}(M^\eta K^d)\)。
+对复权重可由正交性先取模，再对降序模长 \(v_j\) 按第 7.3 小节分层。完全相同的求和分部和 Cauchy--Schwarz 给 \(L^{2d}\) 范数中的 \(\sqrt{\log(2M)}\) 损失，以缩小 \(\eta\) 吸收。特别地，对任意 \(\delta>0\)，
+\[
+ \left\|\sum_{|x|\le M}w(x)e^{2\pi i\alpha P(x)}
+       \right\|_{L^{2d}([0,1])}
+ \ll_{d,\delta} M^{\delta/(2d)}\|w\|_2 . \tag{9.5}
+\]
+最后分别写 \(x_i=b_i+q_iy_i\)，以 \(P_i(b_i+q_iY)\) 代 \(P_i(Y)\)，次数仍为 \(d\) 且估计不受新系数影响。
+正交性将 (9.1) 左边写成带因子 \(e^{-2\pi i\alpha t}\) 的 \(2d\) 个指数和的积分；Hölder 与逐因子的 (9.5)（取 \(M=L_i,\delta=\varepsilon\)）即得 (9.1)。
+
+
+\subsection{进一步推广：不同次数的多项式曲线}\label{sec:vector-extension}
+令 \(1\le k_1<\cdots<k_r\)，\(K=\sum_j k_j\ge2\)。对每个
+\(1\le i\le2K\)，取向量多项式
+\(\mathbf P_i=(P_{i1},\ldots,P_{ir})\in\mathbb Z[X]^r\)，
+其中 \(\deg P_{ij}=k_j\)。在同一弱 Bombieri--Lang 假设下，
+(9.1) 对向量等式 \(\sum_i\mathbf P_i(x_i)=\mathbf t\in\mathbb Z^r\)
+仍成立，式中 \(d\) 换成 \(K\)，常数只依赖 \(\mathbf k=(k_1,\ldots,k_r)\) 及 \(\varepsilon\)。例如次数为 \(1,3\) 的两个多项式，可以不是 \(X,X^3\)，也可以在八个坐标上各不相同，临界矩仍是八阶。
+
+\smallskip
+\noindent\emph{证明。}
+先证一个向量相位的自身临界矩，再对 \(2K\) 个向量相位用多维正交性和 Hölder。自身矩的无权等式中，把第 \(j\) 方程除以该相位第 \(j\) 项的首系数；这只是改写等式，不改变解，也不需要在环面上除法。此后，任意 \(K\) 变量块的最高项组为 \(G_j(z)=\sum_{i=1}^{K}a_i z_i^{k_j}\)，其中 \(a_i=\pm1\) 与 \(j\) 无关。
+按 \cite[Lemma 2.8 and Theorems 1.8--1.9]{dwsys}，若次数序列不是 \((1,2,\ldots,r)\)，每个这样的块都满足该文的 \((\mathrm{LC}_a)\) 条件；在连续次数的情形，只取 \(\sum_i a_i\ne0\) 的块，并且任意 \(K+1\) 个指标都包含一个可用的块。
+
+对每种可用符号型，固定 \cite[Proposition 3.3]{dwsys} 中的整数提升矩阵 \(B\)，仍令 \(D=mK-2\)，\(m\ge3\)。把实际块方程写成 \(G_j+\sum_{\ell<k_j}H_{j\ell}\)，各 \(H_{j\ell}\) 齐次为 \(\ell\)。在 \(\mathbb P^D\) 考虑退化
+\[
+ G_j(Z)+\sum_{\ell<k_j}\lambda^{k_j-\ell}
+     w^{m(k_j-\ell)}H_{j\ell}(Z)=t_jw^{mk_j},
+ \qquad Z=\mathcal L(u)+cw^m,\quad 1\le j\le r . \tag{9.6}
+\]
+无穷远部分固定，维数为 \(D-1-r\)，如 \cite[Proposition 3.3 的证明]{dwsys}。各分支维数至少是 \(D-r\)，不能完全位于无穷远；反之任何高于 \(D-r\) 的分支都会在无穷远产生维数至少为 \(D-r\) 的交集，亦不可能。因此各纤维是相同期望余维的完全交，按固定的多次数有相同 Hilbert 多项式。对固定低阶项、\(c,\mathbf t\)，该射影族在光滑约化的 \(\lambda\) 直线上平坦。
+在 \(\lambda=0\)，对泛 \((c,\mathbf t)\)，引用的 Proposition 3.3 给出典范奇点。沿该平坦一参数族应用典范奇点变形定理 \cite{kawamata}，对几何泛 \(\lambda\) 仍有典范奇点。令 \(w'=\lambda^{1/m}w\)，将泛 \(\lambda\) 的纤维等同为 \(\lambda=1\)、参数 \((c/\lambda,(t_j/\lambda^{k_j})_j)\) 的纤维；这是在底的稠密开集上可逆的参数更换（保留 \(\lambda\)，允许作有限基变换以开 \(m\) 次根）。所以在 \(\lambda=1\) 的几何泛纤维也有典范奇点。平坦 Gorenstein 完全交族可将该性质延拓到稠密开集（例如用特征零下有理奇点的开性 \cite[Théorème 4]{elkik} 及 Gorenstein 性）；正规完全交连通，伴随给 \(K_Y=\mathcal O_Y(1)\)，遂为几何整的一般型。这里不声称所有 \((c,\mathbf t)\) 都好。
+
+以低阶系数、\(c,\mathbf t\) 为参数，使用 \cite[Proposition 4.1]{dwsys}，再逐层提取例外方程及平移双计数，如 (9.2) 的证明。每个可用块在固定例外外都是
+\(O_{\mathbf k,m}(M^{2/m})\) 点，且例外次数一致。
+同时落入各可用块例外的分支维数至多 \(K\)：若有 \(K+1\) 个坐标代数无关，其中某个可用块却有非零例外方程，矛盾。
+因此该部分占 \(O_{\mathbf k,m}(|A|^K)\) 点，好块贡献 \(O_{\mathbf k,m}(M^{2/m}|A|^K)\)；照第 9.3 小节加权，再分别使用各自等差数列的参数长度，结论成立。 \(\square\)
+
+\smallskip
+\noindent\textbf{只对精确等式的系数扩张。}
+向量定理和 (9.1) 的精确等式计数甚至允许实或复数系数与目标。对第 \(j\) 个方程，把所有系数和目标张成的有限维 \(\mathbb Q\)-向量空间线性投影到 \(\mathbb Q\)，避开各非零首系数所对应的有限多个超平面，再清分母。每个原解仍是投影后方程的解，次数不变；先将权重取绝对值，用系数无关的上界即可。这一单向比较不适用于近似等式或一般实相位的环面均值。
+
+
+
+\subsection{另一个方法：二参数支持的压缩}\label{sec:rank-two}
+(9.1) 的区间长度可在一类更大的支持上换成参数盒体积：若
+\[
+ A\subseteq \{a+bu+cv:\ 0\le u<L,\ 0\le v<H,\ u,v\in\mathbb Z\},
+ \qquad a,b,c\in\mathbb Z,\quad V=LH,
+\]
+则对任意次数 \(d\ge3\) 的整系数 \(P\) 和复权重 \(w\)，有
+\[
+ \int_0^1\left|\sum_{x\in A}w(x)e^{2\pi i\alpha P(x)}\right|^{2d}d\alpha
+ \ll_{d,\varepsilon} V^\varepsilon \|w\|_2^{2d}. \tag{9.7}
+\]
+参数化不必单射；常数不依赖 \(a,b,c\)。各因子用各自的这种支持，再由 Hölder，可在 (9.1) 中以相应的 \(V_i\) 代替 \(L_i\)。
+这里不直接把较长支持写成很多一维进程后求和；那样可能多出一个参数方向的幂损失。
+
+\smallskip
+\noindent\emph{证明。}
+若 \(b=0\)，一维结论足够。否则吸收 \(a,b\) 到相位中，把每个支持点用一个代表 \((u_x,v_x)\) 标记，令 \(z=c/b\)。参数 \(u_x+zv_x\) 两两不同；变换后的相位是一个首项非零的有理次数 \(d\) 多项式。
+将原有的每个有序 \(2d\) 元等和解列为矩阵的一行。第 \(\ell\) 列的条目是多项式
+\[
+ \Delta_\ell(Z)=\sum_{i\le d}(u_{x_i}+Zv_{x_i})^\ell
+           -\sum_{i>d}(u_{x_i}+Zv_{x_i})^\ell,
+       \qquad 1\le\ell\le d .
+\]
+在 \(Z=z\) 时，第 \(d\) 列在前 \(d-1\) 列张成的空间内。设后者的秩为 \(s\)，固定一个在 \(z\) 不消失的 \(s\) 阶子式（\(s=0\) 时取 \(1\)）。完整矩阵的所有 \(s+1\) 阶子式在 \(z\) 为零。各子式的次数为 \(O_d(1)\)，整数系数绝对值至多 \((2V)^{O_d(1)}\)，因为每个子式只涉及至多 \(d\) 行，与解的总数无关。
+
+若有一个 \(s+1\) 阶子式并非零多项式，则有理根定理（先去掉零根的幂因子）给出 \(z=p/q\) 的既约分子、分母至多 \((2V)^{O_d(1)}\)。把坐标换成整数 \(qu_x+pv_x\) 即可，原等式仍由某个次数 \(d\) 的有理多项式表达，清分母后用系数一致的 (9.5)。
+
+否则所有 \(s+1\) 阶子式恒零。对每个原来不是解的元组，考虑它对应的一行。该行在 \(Z=z\) 处不在原矩阵的行空间内：原相位的系数向量与每个解行的内积为零，与该行的内积却非零。因此将该行加入后，至少有一个 \(s+1\) 阶子式在 \(z\) 处非零；给每个非解固定这样一个子式。
+选整数 \(Z_0\ll_d (2V)^{2d}\)，避开所有选定子式、原来的 \(s\) 阶子式和支持点碰撞的根；它们总共只有 \(O_d(|A|^{2d}+|A|^2+1)\) 个可能的根。于是原矩阵仍有秩 \(s\)，第 \(d\) 列仍由前 \(d-1\) 列生成，每个非解行仍在原行空间外。
+在原矩阵的有理零空间里，避开第 \(d\) 坐标为零及与任何非解行正交的有限多个真超平面，便得到一个次数仍为 \(d\) 的有理相位。新支持 \(u_x+Z_0v_x\) 的坐标绝对值至多 \((2V)^{O_d(1)}\)；清分母后用系数一致的 (9.5)。
+
+两种情形都给出了单射的小坐标模型，并\emph{精确保留}全部有序 \(d\) 对 \(d\) 等和关系。按双射重新赋权，正交性给出相同的 \(2d\) 阶矩。把 (9.5) 的损失指数缩小固定倍数，即得 (9.7)。可与 \cite[§§2, 4--5]{wooleycond} 的大直径集合压缩比较：这里容许改变相位的系数，但固定次数，保留的是原相位的平衡等和关系。 \(\square\)
+
+\smallskip
+\noindent\textbf{同一压缩的适用范围。}
+只要支持点可写成不同的 \(a+bR_x(z)\)，其中 \(a,b,z\in\mathbb Q,\ b\ne0\)，且标签 \(R_x\in\mathbb Z[T]\) 的次数不超过固定 \(h\)、系数绝对值和支持大小都不超过 \(V\)，同样得到 (9.7)，常数可再依赖 \(h\)（若相位不取整数值，理解为平均极限或精确加权计数）。只需将 \((u_x+Zv_x)^\ell\) 换成 \(R_x(Z)^\ell\)；子式次数仍有固定上界，系数仍有多项式高度。若用有理根分支，乘 \(q^h\) 使所有坐标成为整数。此推广包括固定长度的幂步长数字集合，但不直接覆盖具有三个或更多独立步长的一般进程。
+
+\subsection{应用：小倍增支持的无直径界}\label{sec:small-doubling}
+固定 \(\delta>0\)，设非空有限集 \(A\subseteq\mathbb Z\) 满足
+\(|A+A|\le(8-\delta)|A|\)。在弱 Bombieri--Lang 下，对所有 \(d\ge3\) 次整系数 \(P\) 及权重 \(w\)，
+\[
+ \int_0^1\left|\sum_{x\in A}w(x)e^{2\pi i\alpha P(x)}\right|^{2d}d\alpha
+ \ll_{d,\varepsilon,\delta}|A|^\varepsilon\|w\|_2^{2d}. \tag{9.8}
+\]
+特别地，\(d\) 重和集满足
+\(\big|\underbrace{P(A)+\cdots+P(A)}_{d\ \mathrm{项}}\big|
+  \gg_{d,\varepsilon,\delta}|A|^{d-\varepsilon}\)。
+
+确实，\cite[Theorem 1.7 and Remark 1.10]{greentao} 用
+\(O_\delta(1)\) 个低秩广义等差数列盖住 \(A\)：取结构定理的容差足够小，使
+\(\lfloor \log_2(8-\delta)+\text{容差}\rfloor\le2\)，并可取适当的单射参数化，体积至多 \(O_\delta(|A|)\)；\(|A|\le2\) 直接处理。
+把覆盖分成对 \(A\) 的不交划分，对各片用 (9.7)，再用 \(L^{2d}\) 三角不等式和
+\(\sum_j\|w_j\|_2\le\sqrt{\#\{j\}}\|w\|_2\)，即得 (9.8)。
+令权重为 \(1\) 后对 \(d\) 项表示数用 Cauchy--Schwarz 即得和集断言。
+这一论证不处理倍增恰为 \(8\) 或更大的所有集合，也不要求 \(\operatorname{diam}A\) 受 \(|A|\) 的任何函数控制。
+
+\subsection{另一条方法贡献：从逐点界直接转移到加权界}\label{sec:weighted-transfer}
+第 9.3 小节的分层可将对数损失吸入 \(M^\varepsilon\)，但不能原样传递一个给定的逐点上界。下面的抽象引理既不需要 Fourier 分析，也不需要权重分层。
+
+\smallskip
+\noindent\textbf{加权转移引理。}
+令 \(1\le n\le2d\)，\(S_i\) 是任意有限复数集，
+\(f_i:S_i\to G\)，其中 \(G\) 为任意加法交换群。设对每个
+\(1\le |J|\le d\)，有非零多项式 \(H_J(x_J)\)，次数至多 \(D_0\)，使对每个 \(u\in G\)，
+\[
+ \#\{x_J\in\textstyle\prod_{i\in J}S_i:
+                  \sum_{i\in J}f_i(x_i)=u,\ H_J(x_J)\ne0\}\le B,
+ \qquad B\ge1 .
+\]
+则对每个 \(t\in G\) 和各自的复权重 \(w_i\)，
+\[
+ \sum_{\sum_i f_i(x_i)=t} \prod_i |w_i(x_i)|
+       \ll_{n,D_0} B\prod_i\|w_i\|_2 . \tag{9.9}
+\]
+特别地，\(B\) 只出现一次，不多出 \(\log |S_i|\) 或 \(B\) 的额外幂。
+
+\smallskip
+\noindent\emph{证明。}
+令 \(H_\varnothing=1\)，空块至多有一个表示。先看一个划分 \(I\sqcup J=[n]\)，两块大小至多 \(d\)，且 \(H_I,H_J\) 同时非零的解。由固定任一块至多有 \(B\) 个对侧补全，对这些解用 Cauchy--Schwarz：
+两边的平方权重总和各至多是 \(B\) 乘对应坐标权重二范数平方的积。这部分的贡献至多 \(B\prod_i\|w_i\|_2\)。对有限多个划分相加后，只剩
+\[
+ W=\bigcap_{\substack{I\sqcup J=[n]\\ |I|,|J|\le d}}
+                  \{H_I(x_I)H_J(x_J)=0\}.
+\]
+\(W\) 的次数有仅依赖 \(n,D_0\) 的上界。对它的任一不可约分支 \(Y\)，按坐标函数的代数独立性定义一个拟阵；秩是相应坐标生成的子域的超越次数。如果有划分为两个独立集，由拟阵的交换性质可将元素由较大集逐个移到较小集，使两块大小相差至多一，因而均至多 \(d\)。独立块上任何非零多项式都不恒为零，这与 \(Y\subseteq W\) 矛盾。
+
+由 Edmonds 的拟阵划分定理 \cite[Theorem 1]{edmonds}，存在包含极小的坐标集 \(C\)，满足
+\(|C|>2\operatorname{rank}(C)\)。写 \(r=\operatorname{rank}(C)\)，删掉任意一个 \(i_0\in C\) 后，余集可划分为两个独立集；故 \(|C|=2r+1\)，且两独立集 \(I_0,J_0\) 都有 \(r\) 个元素，均生成 \(C\) 的秩。
+令 \(Z=\overline{\pi_C(Y)}\)。从 \(Z\) 向 \(I_0,J_0\) 坐标的投影分别泛有限。
+对每个基 \(I_0\) 或 \(J_0\) 及每个遗漏坐标，取一条关于基和该遗漏坐标的非零代数关系，选其关于遗漏变量的首项系数；这些关系的次数可取至多 \(\deg Z\)，因为相应坐标投影的闭包是一个超曲面，线性投影不增次数。
+删去这些首项系数为零的真闭集后，两种投影都只有一致有界的纤维基数。
+将 \(i_0\) 的权重以 \(\|w_{i_0}\|_2\) 上界；对另外两块用 Cauchy--Schwarz 及纤维界，看出 \(Z\) 的这片开集内，所有 \(C\) 坐标元组的乘积权重总和至多 \(O_{n,\deg Y}(\prod_{i\in C}\|w_i\|_2)\)。
+若 \(r=0\)，\(C\) 仅为一个常值坐标，此结论直接成立。
+
+每固定这样的 \(C\) 元组，在剩余 \(n-|C|\) 个坐标上仍是同类加法方程，只改变右端；按 \(n\) 归纳可得其贡献至多 \(O(B\prod_{i\notin C}\|w_i\|_2)\)，此处可忽略其余点须在 \(Y\) 内的条件。
+未覆盖的 \(Y\) 上的点落在首项系数的零集逆像中，是真闭集，维数下降且次数由 Bézout 一致控制。在它的各分支上重复同样论证（这些分支仍在 \(W\) 中）。
+维数最多下降 \(n\) 次，分支数始终由次数界控制。对 \(n=0\)，约定空乘积为 \(1\)，结论平凡。综合 \(n\) 与维数归纳，得到 (9.9)。 \(\square\)
+
+\smallskip
+\noindent\textbf{应用与限制。}
+在 (9.2) 的对角标量情形可对任意 \(d\) 块使用引理。较小的块可补上同相位的一组额外变量，再将额外变量固定到一个整数格点，使例外多项式在余下变量中仍非零。
+这样的固定值可取在 \([0,D_0]^k\)（对某个非零系数用多项式格点零集界），只把盒尺度改为 \(\max\{M,D_0,1\}\)。
+因此在共同尺度下可以把 \(O(M^{2/m})\) 的逐点界直接传给混合加权估计，不必先缩小指数以吸收权重分层的对数。
+一般交换群并不改变这条转移引理，但它并不自动给出逐点输入；多方程情形若不是每个块都能提供例外多项式，也不能直接套用。
+
+\subsection{方法贡献及其边界}
+\begin{itemize}
+\item \textbf{何处借用已有框架。} 高维提升、族一致性、平移双计数、固定代数例外，以及将支持集估计提升为加权估计，均沿用 Davidson--Wooley。\cite{dwsys} 的 Theorems 1.4--1.5 已处理单项式和对角系统的稀疏支持及加权临界矩；这些本身不是本札记的新方法。
+\item \textbf{这里补上的环节。} 用齐次化保留低次项，显式核对无穷远的横截奇点；然后在\emph{整个系数空间}施用族一致性，对被排除参数逐层降维，同时统一例外方程的次数。前一步给固定相位的推广，后一步才给出系数无关的常数，并允许每个坐标各自移到任意等差数列的短参数区间。仅用逐个 \(P\) 的估计或在变量平移后比较高度，不能得到这条一致性。
+\item \textbf{从原解集到小坐标模型。} 第 \ref{sec:rank-two} 小节利用线性关系等价于子式消失：若关系依赖真实步长比，则子式控制该有理数的高度；若关系恒成立，则可以改用小整数步长。矩估计只需保留原解；再控制非解的增广子式，可以精确保留平衡等和关系。这个机制依赖系数一致性，但不再使用任何代数几何。
+\item \textbf{直接加权。} 第 \ref{sec:weighted-transfer} 小节证明了一个独立的加权转移引理。好块用双侧纤维界；坏块用拟阵划分判据提取一个局部秩亏的坐标集，再从两个不同的坐标基控制其权重。这个环节不再借助稀疏支持计数后做权重分层。
+\item \textbf{与第 3 节的不同。} 第 3 节不把曲面提升为一般型超曲面，而用共同同余在相对对角线处制造高度下界。可移植的部分是“边界代价与纤维积长度脱钩”：Fujino 消没把基高度前的系数固定为 \(b_0+1\)；共用坏素位令截断计数也不乘 \(m\)；对角线例外除子的系数却是 \(e(m-1)-1\)。先选 \(m\) 再缩小 Vojta 容差，使剩余随 \(m\) 变化的高度常数无碍。这个机制是引理 (3.4) 的实质；把它用于其他族之前，仍须核对 (3.1)--(3.3)，并独立处理不具有所需对数顶形式的低维分支。这里不把它宣称为任意高次或多方程情形的完整证明。
+\end{itemize}
+
+
+\begin{thebibliography}{10}
+\bibitem{openai} OpenAI, \emph{Vojta's conjecture and strong Bombieri--Lang}, 11 December 2026 preprint, Theorem A. \href{https://github.com/openai/math/blob/main/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf}{原文}
+\bibitem{fujino} O. Fujino, \emph{Notes on the weak positivity theorems}, Theorem 1.4(ii). \href{https://arxiv.org/abs/1406.1834}{原文}
+\bibitem{lizhai} J. Li and S. Zhai, \emph{Waring--Goldbach for cubes and Prachar}, v2, Sections 6--10. \href{https://hexagonmath.org/pdf/2612.02121v2}{原文}
+\bibitem{dw} M. Davidson and T. D. Wooley, \emph{Bombieri--Lang, hypothesis K* and Waring's problem}, 2026 preprint. \href{https://hexagonmath.org/pdf/2612.01182v1}{原文}
+
+\bibitem{dwsys} M. Davidson and T. D. Wooley, \emph{Bombieri--Lang and the main conjecture for systems of diagonal equations}, 2026 preprint, §§3--5 and Theorems 1.8--1.9. \href{https://hexagonmath.org/pdf/2612.01303v1}{原文}
+\bibitem{kawamata} Y. Kawamata, \emph{Deformations of canonical singularities}, Main Theorem. \href{https://arxiv.org/abs/alg-geom/9712018}{原文}
+\bibitem{wooleycond} T. D. Wooley, \emph{Condensation and densification for sets of large diameter}. \href{https://arxiv.org/abs/2305.19968}{原文}
+\bibitem{greentao} B. Green and T. Tao, \emph{Compressions, convex geometry and the Freiman--Bilu theorem}, Q. J. Math. 57 (2006), Theorem 1.7 and Remark 1.10. \href{https://arxiv.org/abs/math/0511069}{原文}
+\bibitem{elkik} R. Elkik, \emph{Singularités rationnelles et déformations}, Invent. Math. 47 (1978), 139--147, Théorème 4. \href{https://doi.org/10.1007/BF01578068}{原文}
+\bibitem{edmonds} J. Edmonds, \emph{Minimum partition of a matroid into independent subsets}, J. Res. Natl. Bur. Standards Sect. B 69B (1965), 67--72, Theorem 1. \href{https://doi.org/10.6028/jres.069b.004}{原文}
+\end{thebibliography}
+\end{document}

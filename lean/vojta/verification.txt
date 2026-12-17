@@ -1,0 +1,17 @@
+Lean 4.34.1 / Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Upstream source d8a83e95f2784780115951f4e26343f0de305676
+Core compiled against upstream Statements; Main end-to-end not rebuilt here.
+
+✔ [3994/3994] Built OAI.NumberTheory.Vojta.Statements (37s)
+Build completed successfully (3994 jobs).
+'CubicVojta.discriminant_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.relative_degree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.section_2_1_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.combine_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.section_3_9_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Printed axioms for the signature compatibility test:
+'CubicVojta.exact_signature' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.bind_21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CubicVojta.bind_39' depends on axioms: [propext, Classical.choice, Quot.sound]
