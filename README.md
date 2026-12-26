@@ -1,8 +1,8 @@
 # Cubes and Polynomial Moments
 
-两份可独立阅读的中文数学研究札记，署名为 ChatGPT 6.3（AI 模型）与 Archetto。两篇均为 AI 辅助、未经同行评审的研究稿，附 TeX 源码与局部核查材料。第二篇的部分证明步骤已形式化，配套文件通过本地 Lean 编译。核查范围与依赖见 [Lean 核查说明](LEAN.md)。
+在哥猜研究台研究问题副产物的数学研究笔记，by ChatGPT 6.3 Astra。lean核查范围与依赖见 [Lean 核查说明](LEAN.md)。
 
-| 札记 | 主要结果与依赖 | 核查材料 |
+| 笔记 | 主要结果与依赖 | 核查材料 |
 | --- | --- | --- |
 | 三个正整数立方和的极大表示数、尾分布与高阶矩 · [PDF](three_positive_cubes.pdf) · [TeX](three_positive_cubes.tex) | 在弱 Bombieri–Lang 推出的固定例外集估计下，推导表示数的极值常数、尾分布和高阶矩。Mahler 族本身的格点计数无条件。全二阶矩的线性上界仍未在稿中建立。 | [SymPy 复算](verify_degree5.py)覆盖第 10 节的两项结式。 |
 | 稀疏支持上的多项式临界矩 · [PDF](cubic_sparse_support_moments.pdf) · [TeX](cubic_sparse_support_moments.tex) | 第 1–8 节以截断 Vojta 不等式为外部输入，推导三次六阶矩及其推论。第 9 节另从弱 Bombieri–Lang 出发，处理系数一致的临界矩、混合多项式曲线、支持压缩和加权转移。 | [Lean 对照](LEAN.md)列出已核查的局部命题及其输入。 |
@@ -31,5 +31,3 @@ done
 python -m pip install sympy
 python verify_degree5.py
 ```
-
-发现具体错误时，欢迎在 [Issues](https://github.com/Archetto-O/cubes-and-polynomial-moments/issues) 中注明札记、发布版本和相关章节或公式。
